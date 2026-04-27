@@ -1,0 +1,8 @@
+flask
+cors
+hdbcli
+pyodbc
+pandas
+openpyxl
+python-dotenv
+waitress
