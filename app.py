@@ -31,6 +31,7 @@ from routes.itemEntregado_route import itementregado_bp
 from routes.revisarPicking_route import revisarpicking_bp
 from routes.cerrarPicking_route import cerrarPicking_bp
 from routes.dun14_route import dun14_bp
+from routes.itemDun14_route import itemDun14_bp
 from utils.logger import configurar_logger
 
 load_dotenv()
@@ -73,7 +74,7 @@ def create_app():
     app.register_blueprint(revisarpicking_bp, url_prefix="/api")
     app.register_blueprint(cerrarPicking_bp, url_prefix="/api")
     app.register_blueprint(dun14_bp, url_prefix="/api")
-    
+    app.register_blueprint(itemDun14_bp, url_prefix="/api")
 
     # Métricas de tiempo por request
     @app.before_request
@@ -122,6 +123,7 @@ def create_app():
 if __name__ == '__main__':
     debug = os.getenv('APP_DEBUG', 'False') == 'True'
     port = int(os.getenv('APP_PORT', 5000))
-    host = os.getenv('IP_SERVER') or '127.0.0.1'
+    #host = os.getenv('IP_SERVER') or '127.0.0.1'
+    host = os.getenv('0.0.0.0') or '127.0.0.1'
     app = create_app()
     app.run(host=host, debug=debug, port=port)

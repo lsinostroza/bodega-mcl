@@ -9,7 +9,7 @@ def get_dun14(entidad):
         
         if entidad:
 
-            query = """ Select d."U_CardCode" as "Entidad", d."Name" as "Cliente", d."U_ItemCode" as "ItemCode", i."ItemName"
+            query = """ Select d."U_CardCode" as "Entidad", d."Name" as "Cliente", d."U_ItemCode" as "ItemCode", substring(i."ItemName",1,25) as "ItemName"
                     , d."U_SKUClinete" as "SKU"
                     , d."U_EAN" as "EAN", d."U_DUN14" as "DUN14", d."U_UMP" as "UMP"
                     , d."U_TipoProducto" as "TipoProducto", d."U_TipoItem" as "TipoItem"

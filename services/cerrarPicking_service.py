@@ -195,6 +195,8 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte):
     alto_puntos = 5 * cm
     c = canvas.Canvas(buffer, pagesize=(ancho_puntos, alto_puntos))
 
+    c.setTitle(f"Etiqueta - {orden}")
+
     # Márgenes mínimos para aprovechar el espacio pequeño
     margen_x = 0.3 * cm
     margen_y = 0.3 * cm
