@@ -4,6 +4,8 @@ from models.solicitudTraslado_model import SolicitudTraslado
 # (Este es tu método actual que trae la Entrega)
 
 def get_solicitudes():
+    """ Método para obtener las Solicitudes de Traslado """
+    
     try:
         conn = get_connection()
         cursor = conn.cursor()
@@ -19,7 +21,7 @@ def get_solicitudes():
                     INNER JOIN "CLPRDMAKITA"."PKL2" T3 ON T3."AbsEntry"=T2."AbsEntry" and T3."ItemCode"=T1."ItemCode"
                     LEFT JOIN "CLPRDMAKITA"."OPKL" T4 ON T4."AbsEntry"=T3."AbsEntry" 
                     Where T0."CANCELED"='N' and T0."DocStatus" in ('O','C') 
-                    and T0."DocDate" >= ADD_DAYS(CURRENT_DATE, -EXTRACT(DAY FROM CURRENT_DATE))
+                    and T0."DocDate" >= ADD_DAYS(CURRENT_DATE, -30)
                     Order by 3 desc 
                 """
 
