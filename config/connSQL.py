@@ -22,7 +22,10 @@ def get_connectionSQL():
             f"DATABASE={database};"
             f"UID={username};"
             f"PWD={password};"
+            f"Encrypt=No;"
             f"TrustServerCertificate=yes;"
+
+            
         )
 
         return pyodbc.connect(connection_string)
