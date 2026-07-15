@@ -24,7 +24,7 @@ def get_ubicacion_items(item_code):
                 , case when T0."RtrictType" <> 0 then 'SI' else 'NO' end as "TransaccionRestringida" 
                 FROM "CLPRDMAKITA"."OBIN" T0 
                 INNER JOIN "CLPRDMAKITA"."OIBQ" T1 ON T1."BinAbs"=t0."AbsEntry"
-                LEFT JOIN "CLPRDMAKITA"."OWHS" T2 ON t2."WhsCode" = t0."WhsCode"
+                LEFT JOIN "CLPRDMAKITA"."OWHS" T2 ON t2."WhsCode" = t1."WhsCode"
                 LEFT JOIN "CLPRDMAKITA"."OITM" T3 ON t3."ItemCode" = t1."ItemCode" 
                 Where t1."ItemCode" = ? 
                 Order by 2 
