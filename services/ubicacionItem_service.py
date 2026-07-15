@@ -16,10 +16,10 @@ def get_ubicacion_items(item_code):
                 , case when ifnull(t0."BarCode", '')='' and t1."WhsCode" <>'GAT01' then substring(t0."BinCode", 6) else t0."BarCode" end as "Ubicacion"
                 , t1."OnHandQty" as "Stock", t1."WhsCode" as "Almacen"
                 , t2."WhsName" as "Descripcion" 
-                , t0."BinCode" as "CodUbicacion" 
                 , case when substring(t0."AltSortCod",1,1) ='P' then 'Picking'	
                     when substring(t0."AltSortCod",1,1) ='S' then 'Almacenaje'
                     when ifnull(t0."AltSortCod",'') ='' then 'N/A'	else '' end as "TipoUbicacion"
+                , t0."BinCode" as "CodUbicacion" 
                 , case when T0."ItmRtrictT" <> 0 then 'SI' else 'NO' end as "ItemRestringido"
                 , case when T0."RtrictType" <> 0 then 'SI' else 'NO' end as "TransaccionRestringida" 
                 FROM "CLPRDMAKITA"."OBIN" T0 
