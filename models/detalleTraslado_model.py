@@ -1,6 +1,6 @@
 class DetalleTraslado:
     def __init__(self, DocEntry,Solicitud,FechaSolicitud,Cancelado,Origen,Destino,
-                 ItemSolicitado,Cantidad,ItemPickeado, Pickeo,Picking,FechaPicking,Status,Pickeador ):
+                 ItemSolicitado,Cantidad,ItemPickeado, Pickeo,Picking,FechaPicking,Status,Pickeador, Ubicacion ):
             self.DocEntry = DocEntry
             self.Solicitud = Solicitud
             self.FechaSolicitud = FechaSolicitud
@@ -15,6 +15,7 @@ class DetalleTraslado:
             self.FechaPicking = FechaPicking
             self.Status = Status
             self.Pickeador = Pickeador
+            self.Ubicacion = Ubicacion
 
     def to_dict(self):
         return {
@@ -31,7 +32,8 @@ class DetalleTraslado:
             "Picking" : self.Picking,
             "FechaPicking" : self.FechaPicking,
             "Status" : self.Status,
-            "Pickeador" : self.Pickeador
+            "Pickeador" : self.Pickeador,
+            "Ubicacion" : self.Ubicacion
 
         }
 
