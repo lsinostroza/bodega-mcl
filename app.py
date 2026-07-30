@@ -33,6 +33,10 @@ from routes.cerrarPicking_route import cerrarPicking_bp
 from routes.dun14_route import dun14_bp
 from routes.itemDun14_route import itemDun14_bp
 from utils.logger import configurar_logger
+from routes.stockItem_route import stockItem_bp
+from routes.ubicacionItem_route import ubicacionItem_bp
+from routes.obtenerubicaciones_route import ubicaciones_bp
+
 
 load_dotenv()
 
@@ -75,6 +79,10 @@ def create_app():
     app.register_blueprint(cerrarPicking_bp, url_prefix="/api")
     app.register_blueprint(dun14_bp, url_prefix="/api")
     app.register_blueprint(itemDun14_bp, url_prefix="/api")
+    app.register_blueprint(ubicacionItem_bp, url_prefix="/api")
+    app.register_blueprint(stockItem_bp, url_prefix="/api")
+    app.register_blueprint(ubicaciones_bp, url_prefix="/api")
+
 
     # Métricas de tiempo por request
     @app.before_request
