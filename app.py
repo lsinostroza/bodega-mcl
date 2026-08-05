@@ -36,6 +36,7 @@ from utils.logger import configurar_logger
 from routes.stockItem_route import stockItem_bp
 from routes.ubicacionItem_route import ubicacionItem_bp
 from routes.obtenerubicaciones_route import ubicaciones_bp
+from routes.pickingReservado_route import pickingReservado_bp
 
 
 load_dotenv()
@@ -82,7 +83,8 @@ def create_app():
     app.register_blueprint(ubicacionItem_bp, url_prefix="/api")
     app.register_blueprint(stockItem_bp, url_prefix="/api")
     app.register_blueprint(ubicaciones_bp, url_prefix="/api")
-
+    app.register_blueprint(pickingReservado_bp, url_prefix="/api")
+    
 
     # Métricas de tiempo por request
     @app.before_request
