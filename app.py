@@ -37,6 +37,7 @@ from routes.stockItem_route import stockItem_bp
 from routes.ubicacionItem_route import ubicacionItem_bp
 from routes.obtenerubicaciones_route import ubicaciones_bp
 from routes.pickingReservado_route import pickingReservado_bp
+from routes.stockTipoProducto_route import stockTipoProducto_bp
 
 
 load_dotenv()
@@ -84,7 +85,7 @@ def create_app():
     app.register_blueprint(stockItem_bp, url_prefix="/api")
     app.register_blueprint(ubicaciones_bp, url_prefix="/api")
     app.register_blueprint(pickingReservado_bp, url_prefix="/api")
-    
+    app.register_blueprint(stockTipoProducto_bp, url_prefix="/api")
 
     # Métricas de tiempo por request
     @app.before_request
@@ -133,7 +134,6 @@ def create_app():
 if __name__ == '__main__':
     debug = os.getenv('APP_DEBUG', 'False') == 'True'
     port = int(os.getenv('APP_PORT', 5000))
-    #host = os.getenv('IP_SERVER') or '127.0.0.1'
-    host = os.getenv('0.0.0.0') or '127.0.0.1'
+    host = os.getenv('IP_SERVER') or '127.0.0.1'
     app = create_app()
     app.run(host=host, debug=debug, port=port)

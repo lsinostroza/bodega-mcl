@@ -1,5 +1,8 @@
 from config.conn import get_connection
 import models.pickingReservado_model as pickingReservado_model
+from utils.logger import configurar_logger
+
+logger = configurar_logger()
 
 def get_pickingReservado(numero_orden):
 
@@ -57,6 +60,7 @@ def get_pickingReservado(numero_orden):
         return pickingReservado_list
 
     except Exception as e:
+        logger.error(f"Error al obtener Picking Reservado: {str(e)}")
         raise Exception(f"Error al obtener Picking Reservado: {str(e)}")
 
     finally:
