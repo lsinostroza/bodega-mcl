@@ -1,5 +1,5 @@
 from config.conn import get_connection
-import models.pickingReservado_model as pickingReservado_model
+from models.pickingReservado_model import PickingReservado
 from utils.logger import configurar_logger
 
 logger = configurar_logger()
@@ -55,7 +55,7 @@ def get_pickingReservado(numero_orden):
 
         pickingReservado_list = []
         for row in rows:
-            pickingReservado = pickingReservado_model.PickingReservado(*row)
+            pickingReservado = PickingReservado(*row)
             pickingReservado_list.append(pickingReservado.to_dict())
         return pickingReservado_list
 

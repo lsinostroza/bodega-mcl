@@ -38,6 +38,7 @@ from routes.ubicacionItem_route import ubicacionItem_bp
 from routes.obtenerubicaciones_route import ubicaciones_bp
 from routes.pickingReservado_route import pickingReservado_bp
 from routes.stockTipoProducto_route import stockTipoProducto_bp
+from routes.etiquetaPickingLiberado_route import etiquetaPDF_bp
 
 
 load_dotenv()
@@ -86,7 +87,9 @@ def create_app():
     app.register_blueprint(ubicaciones_bp, url_prefix="/api")
     app.register_blueprint(pickingReservado_bp, url_prefix="/api")
     app.register_blueprint(stockTipoProducto_bp, url_prefix="/api")
+    app.register_blueprint(etiquetaPDF_bp, url_prefix="/api")  # Registro del blueprint de etiqueta PDF
 
+    
     # Métricas de tiempo por request
     @app.before_request
     def start_timer():
@@ -134,6 +137,7 @@ def create_app():
 if __name__ == '__main__':
     debug = os.getenv('APP_DEBUG', 'False') == 'True'
     port = int(os.getenv('APP_PORT', 5000))
-    host = os.getenv('IP_SERVER') or '127.0.0.1'
+    #host = os.getenv('IP_SERVER') or '127.0.0.1'
+    host = 'localhost' or '127.0.0.1'
     app = create_app()
     app.run(host=host, debug=debug, port=port)
