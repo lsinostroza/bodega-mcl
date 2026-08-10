@@ -101,10 +101,20 @@ def generate_pdf417_barcode(registros):
                     'Etiqueta',
                     fontName='Helvetica',
                     fontSize=7,
-                    leading=8,
+                    leading=9,
                     alignment=TA_LEFT
 
                 )
+
+        style2 = ParagraphStyle(
+                    'Etiqueta',
+                    fontName='Helvetica',
+                    fontSize=8,
+                    leading=9,
+                    alignment=TA_LEFT
+
+                )
+
 
         barcode_data = (f"{row.ItemLiberado}")
 
@@ -114,8 +124,6 @@ def generate_pdf417_barcode(registros):
                 Fecha: {row.DocDate}<br/>
                 OC: {row.OrdenCompra}<br/>
                 Dest: {row.Destino}<br/>
-                <b>Picking: {row.Picking}</b> <br/> 
-                Grupo: {row.Grupo} | <b>{row.Ubicacion}</b><br/>
                 """
 
         parrafo = Paragraph(texto, style1)
@@ -124,7 +132,8 @@ def generate_pdf417_barcode(registros):
         codes = encode(barcode_data, columns=3)
         image = render_image(
             codes,
-            scale=2
+            scale=2,
+            padding=4
         )
 
 
@@ -133,14 +142,14 @@ def generate_pdf417_barcode(registros):
         img_buffer.seek(0)
 
         texto_x = 2 * mm
-        texto_y = 20 * mm
+        texto_y = 32 * mm #####
 
         texto_width = 46 * mm
-        texto_height = 25 * mm
+        texto_height = 16 * mm
 
-        w, h = parrafo.wrap(46 * mm, 30 * mm)
+        w, h = parrafo.wrap(46 * mm, 16 * mm)
 
-        c.rect(texto_x, texto_y, texto_width, texto_height)
+        #c.rect(texto_x, texto_y, texto_width, texto_height)
 
         parrafo.drawOn(
             c,
@@ -148,18 +157,38 @@ def generate_pdf417_barcode(registros):
             texto_y + (texto_height - h)
         )
 
-        #Items
-        texto_x = 2 * mm
-        texto_y = 15 * mm
 
-        texto_width = 46 * mm
-        texto_height = 10 * mm
+        #Items
+        texto_x2 = 2 * mm
+        texto_y2 = 18 * mm
+
+        texto_width2 = 46 * mm
+        texto_height2 = 14 * mm
         
-        c.rect(texto_x, texto_y, texto_width, texto_height)
+        #c.rect(texto_x2, texto_y2, texto_width2, texto_height2)
+
+        texto2 = f"""
+                <b>Picking: {row.Picking}</b> <br/> 
+                Grupo: {row.Grupo} | <b>{row.Ubicacion}</b><br/>
+                {row.Descripcion}<br/> 
+                <b>{row.ItemLiberado}</b><br/>
+                Cantidad: {row.Reserva} <br/>
+                """
+
+        parrafo2 = Paragraph(texto2, style2)
+
+        w, h = parrafo2.wrap(46 * mm, 21 * mm)
+
+        parrafo2.drawOn(
+            c,
+            texto_x2,
+            texto_y2 + (texto_height2 - h)
+        )
+
 
         # # Texto inferior
-        c.setFont("Helvetica", 8)
-        c.drawCentredString(texto_width / 2, 5 * mm, f"{row.Descripcion}")
+        # c.setFont("Helvetica", 8)
+        # c.drawCentredString(texto_width2 / 2, 20 * mm, f"{row.Descripcion}")
 
         # {row.Descripcion}<br/>
         # <b>{row.ItemLiberado}</b><br/>
@@ -167,19 +196,15 @@ def generate_pdf417_barcode(registros):
 
 
         # Imagen código PDF417
-        barcode_width = 40 * mm
-        barcode_height = 20 * mm
-
-        x = (ancho_etiqueta - barcode_width) / 2
-        y = 45 * mm
+        # x = (ancho_etiqueta - barcode_width) / 2
+        # y = -5 * mm
 
         barcode_img = ImageReader(img_buffer)
         barcode_width = 40 * mm
-
-        barcode_height = 15 * mm
+        barcode_height = 11 * mm
 
         barcode_x = (ancho_etiqueta - barcode_width) / 2
-        barcode_y = 2 * mm
+        barcode_y = 5 * mm
 
         c.drawImage(
             barcode_img,
@@ -187,9 +212,10 @@ def generate_pdf417_barcode(registros):
             barcode_y,
             width=barcode_width,
             height=barcode_height
+
         )
 
-        # c.drawImage(barcode_img, x, y, width=barcode_width, height=barcode_height )
+        #c.drawImage(barcode_img, x, y, width=barcode_width, height=barcode_height )
 
         # # Texto inferior
         # c.setFont("Helvetica", 8)
