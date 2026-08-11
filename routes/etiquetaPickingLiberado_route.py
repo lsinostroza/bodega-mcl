@@ -1,6 +1,5 @@
 from flask import Blueprint, request, send_file, jsonify
-# from services.etiquetaPickingLiberado_service import generate_pdf417_barcode
-from services.etiquetaPickingLiberado_service import get_pickingReservado_etiquetaPDF, generate_pdf417_barcode
+from services.etiquetaPickingLiberado_service import get_pickingReservado_etiquetaPDF
 
 etiquetaPDF_bp = Blueprint("etiquetaPDF_bp", __name__)
 
