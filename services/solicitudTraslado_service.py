@@ -18,7 +18,7 @@ def get_solicitudes():
                     From "CLPRDMAKITA"."OWTQ" T0
                     LEFT JOIN "CLPRDMAKITA"."WTQ1" T1 ON T1."DocEntry"=T0."DocEntry"
                     LEFT JOIN "CLPRDMAKITA"."PKL1" T2 ON T2."OrderEntry"=T0."DocEntry"
-                    INNER JOIN "CLPRDMAKITA"."PKL2" T3 ON T3."AbsEntry"=T2."AbsEntry" and T3."ItemCode"=T1."ItemCode"
+                    LEFT JOIN "CLPRDMAKITA"."PKL2" T3 ON T3."AbsEntry"=T2."AbsEntry" and T3."ItemCode"=T1."ItemCode"
                     LEFT JOIN "CLPRDMAKITA"."OPKL" T4 ON T4."AbsEntry"=T3."AbsEntry" 
                     Where T0."CANCELED"='N' and T0."DocStatus" in ('O','C') 
                     and T0."DocDate" >= ADD_DAYS(CURRENT_DATE, -30)

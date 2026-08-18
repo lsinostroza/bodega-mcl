@@ -1,7 +1,7 @@
 class PickingReservado:
     def __init__(self, DocEntry,OrdenVenta,OrdenCompra,DocDate,CardCode,Cliente,Direccion,Destino,Grupo
             ,ItemSolicitado,Quantity,OrderEntry,PickStatus,EstatusPicking,Picking,FechaPicking,TipoProducto,Responsable
-            ,ItemLiberado,Descripcion,Ubicacion,Reserva,Pickeado,Pickeo):
+            ,ItemLiberado,Descripcion,Ubicacion,Reserva,Pickeado,Cantidad, Pickeo):
 
                 self.DocEntry = DocEntry
                 self.OrdenVenta = OrdenVenta
@@ -26,6 +26,7 @@ class PickingReservado:
                 self.Ubicacion = Ubicacion
                 self.Reserva = Reserva
                 self.Pickeado = Pickeado
+                self.Cantidad = Cantidad
                 self.Pickeo = Pickeo
 
     def to_dict(self):
@@ -53,5 +54,6 @@ class PickingReservado:
             "Ubicacion": self.Ubicacion,
             "Reserva": self.Reserva,
             "Pickeado": self.Pickeado,
+            "Cantidad": self.Cantidad,
             "Pickeo": self.Pickeo
         }

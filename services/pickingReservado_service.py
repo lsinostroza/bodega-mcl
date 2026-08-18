@@ -14,41 +14,41 @@ def get_pickingReservado(numero_orden):
         cursor = conn.cursor()
 
         query = """
-                    Select distinct t0."DocEntry", t0."DocNum" as "OrdenVenta", t0."NumAtCard" as "OrdenCompra"
-                    , TO_VARCHAR(TO_DATE(t0."DocDate"), 'DD-MM-YYYY') as "DocDate"
-                    , t0."CardCode", substring(t9."CardFName",1,25) as "Cliente", t8."StreetS" as "Direccion"
-                    , case when t8."CityS" = t8."CountyS" then t8."CityS" else (t8."CityS" ||'-'|| t8."CountyS") end as "Destino"
-                    , (tp."ACC" ||  tp."RPT" ||  tp."HE") as "Grupo" , t1."ItemCode", t1."Quantity", t2."OrderEntry", t2."PickStatus"
-                    , case t2."PickStatus" 
-                        when 'R' then 'Liberado para Picking'
-                        when 'Y' then 'Pickeado'
-                        when 'P' then 'Parcialmente Pickeado'
-                        when 'D' then 'Parcialmente Entregado'
-                        when 'C' then 'Cerrado'
-                        else 'Liberado para Picking' 
-                    end "EstatusPicking", t3."AbsEntry" as "Picking"
-                    , TO_VARCHAR(TO_DATE(t3."PickDate"), 'DD-MM-YYYY')  as "FechaPicking"
-                    , t6."ItmsGrpNam" as "TipoProducto" , t3."Name" as "Responsable" 
-                    , t4."ItemCode", substring(t5."ItemName",1,25) as "Descripcion", t7."BarCode" as "Ubicacion", t4."RelQtty" as "Reserva", t4."PickQtty" as "Pickeado" 
+                    Select Distinct t5."DocEntry", t5."DocNum" as "OrdenVenta", t5."NumAtCard" as "OrdenCompra" 
+                    , TO_VARCHAR(TO_DATE(t5."DocDate"), 'DD-MM-YYYY') as "DocDate"
+                    , t5."CardCode", substring(t7."CardFName",1,25) as "Cliente", t9."StreetS" as "Direccion"
+                    , case when t9."CityS" = t9."CountyS" then t9."CityS" else (t9."CityS" ||'-'|| t9."CountyS") end as "Destino"
+                    , (tp."ACC" ||  tp."RPT" ||  tp."HE") as "Grupo", t6."ItemCode", t6."Quantity", t1."OrderEntry", t1."PickStatus"
+                    , case t1."PickStatus" 
+                    when 'R' then 'Liberado para Picking'
+                    when 'Y' then 'Pickeado'
+                    when 'P' then 'Parcialmente Pickeado'
+                    when 'D' then 'Parcialmente Entregado'
+                    when 'C' then 'Cerrado'
+                    else 'Liberado para Picking' 
+                    end "EstatusPicking"
+                    , t2."AbsEntry" as "Picking", TO_VARCHAR(TO_DATE(t2."PickDate"), 'DD-MM-YYYY')  as "FechaPicking"
+                    , t4."ItmsGrpNam" as "TipoProducto", t2."Name" as "Responsable" 
+                    , t0."ItemCode", substring(t3."ItemName",1,25) as "Descripcion"
+                    , t8."BarCode" as "Ubicacion", t0."RelQtty" as "Reserva", t0."PickQtty" as "Pickeado" 
+                    , case when t0."RelQtty" = 0 and t0."PickQtty" <> 0 then t0."PickQtty" else t0."RelQtty" end "Cantidad"
                     , case 
-                        when t4."PickQtty" > 0 and t4."PickQtty" <= t1."Quantity" then 'Pickeado'
-                        when t4."RelQtty" > 0 and t4."PickQtty" = 0 then 'No Pickeado'
-                        when t4."PickQtty" > t1."Quantity" then 'Error Pickeo'
-                        else '' end "Pickeo" 
-                    From "CLPRDMAKITA"."ORDR" T0 
-                    INNER JOIN "CLPRDMAKITA"."RDR1" T1 on t1."DocEntry" = t0."DocEntry" 
-                    LEFT JOIN "CLPRDMAKITA"."PKL1" T2 on t2."OrderEntry" = t1."DocEntry" 
-                    LEFT JOIN "CLPRDMAKITA"."OPKL" T3 on t3."AbsEntry" = t2."AbsEntry" 
-                    LEFT JOIN "CLPRDMAKITA"."PKL2" T4 on t4."AbsEntry" = t3."AbsEntry" and t4."ItemCode" = t1."ItemCode" 
-                    LEFT JOIN "CLPRDMAKITA"."OITM" T5 on t5."ItemCode" = t4."ItemCode" 
-                    LEFT JOIN "CLPRDMAKITA"."MCL_vTipoProductoOV" TP on tp."DocEntry" = t1."DocEntry" 
-                    LEFT JOIN "CLPRDMAKITA"."OITB" T6 on t6."ItmsGrpCod" = t5."ItmsGrpCod" 
-                    LEFT JOIN "CLPRDMAKITA"."OBIN" T7 on T7."AbsEntry" = t4."BinAbs" 
-                    LEFT JOIN "CLPRDMAKITA"."RDR12" T8 on t8."DocEntry" = t0."DocEntry" 
-                    LEFT JOIN "CLPRDMAKITA"."OCRD" T9 on t9."CardCode" = t0."CardCode" 
-                    Where t3."AbsEntry" = ? --and t4."RelQtty" <> 0  
-                    Order by 2,21
-
+                    when t0."PickQtty" > 0 and t0."PickQtty" <= t6."Quantity" then 'Pickeado'
+                    when t0."RelQtty" > 0 and t0."PickQtty" = 0 then 'No Pickeado'
+                    when t0."PickQtty" > t6."Quantity" then 'Error Pickeo'
+                    else '' end "Pickeo" 
+                    From "CLPRDMAKITA"."PKL2" T0 
+                    LEFT JOIN "CLPRDMAKITA"."OPKL" T2 on t2."AbsEntry" = t0."AbsEntry" 
+                    LEFT JOIN "CLPRDMAKITA"."PKL1" T1 on T1."AbsEntry" = t0."AbsEntry" and t1."PickEntry" = t0."PickEntry" 
+                    LEFT JOIN "CLPRDMAKITA"."OITM" T3 on t3."ItemCode" = t0."ItemCode" 
+                    LEFT JOIN "CLPRDMAKITA"."OITB" T4 on t4."ItmsGrpCod" = t3."ItmsGrpCod" 
+                    LEFT JOIN "CLPRDMAKITA"."ORDR" T5 on t5."DocEntry" = t1."OrderEntry"  
+                    LEFT JOIN "CLPRDMAKITA"."RDR1" T6 on t6."DocEntry" = t5."DocEntry" and t6."ItemCode" = t0."ItemCode" 
+                    LEFT JOIN "CLPRDMAKITA"."OCRD" T7 on t7."CardCode" = t5."CardCode" 
+                    LEFT JOIN "CLPRDMAKITA"."OBIN" T8 on T8."AbsEntry" = t0."BinAbs" 
+                    LEFT JOIN "CLPRDMAKITA"."RDR12" T9 on t9."DocEntry" = t5."DocEntry" 
+                    LEFT JOIN "CLPRDMAKITA"."MCL_vTipoProductoOV" TP on tp."DocEntry" = t5."DocEntry" 
+                    Where t2."AbsEntry" = ? 
                 """
         cursor.execute(query, (numero_orden,))
         rows = cursor.fetchall()
