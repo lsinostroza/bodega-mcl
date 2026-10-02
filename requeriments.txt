@@ -8,3 +8,4 @@ python-dotenv
 waitress
 pdf417gen
 reportlab
+python-barcode pillow
