@@ -40,9 +40,10 @@ from routes.pickingReservado_route import pickingReservado_bp
 from routes.stockTipoProducto_route import stockTipoProducto_bp
 from routes.etiquetaPickingLiberado_route import etiquetaPDF_bp
 from routes.etiquetaEAN13_route import etiquetaEAN13_bp
+from routes.etiquetaProductoPasillo_route  import etiquetaProductoPasillo_bp
+from routes.etiquetaUbicacionPasillo_route import etiquetaUbicacionPasillo_bp
 
 load_dotenv()
-
 
 def create_app():
     app = Flask(__name__)
@@ -89,8 +90,9 @@ def create_app():
     app.register_blueprint(stockTipoProducto_bp, url_prefix="/api")
     app.register_blueprint(etiquetaPDF_bp, url_prefix="/api")  # Registro del blueprint de etiqueta PDF
     app.register_blueprint(etiquetaEAN13_bp, url_prefix="/api")
-    
-    
+    app.register_blueprint(etiquetaProductoPasillo_bp, url_prefix="/api")  # Registro del blueprint de etiquetaProductoPasillo
+    app.register_blueprint(etiquetaUbicacionPasillo_bp, url_prefix="/api")  # Registro del blueprint de etiquetaUbicacionPasillo
+
     # Métricas de tiempo por request
     @app.before_request
     def start_timer():
