@@ -6,14 +6,13 @@ etiquetaEAN13_bp = Blueprint("etiquetaEAN13_bp", __name__)
 @etiquetaEAN13_bp.route("/etiquetaean13/<item_code>", methods=["GET"])
 def listar_etiquetaEAN13(item_code):
     try:
-        # entidad = request.args.get('id', '').strip()
-        # items = request.args.get('item', '').strip()
-
-        if not item_code:
-            return jsonify({"error": "Faltan parámetros Codigo de Barra"}), 400
+        entidad = request.args.get('cardcode', '').strip()
+        
+        if not item_code or not entidad:
+            return jsonify({"error": "Faltan parámetros Codigo de Barra o Cliente"}), 400
 
         # 'pdf_buffer' ahora contiene directamente el objeto BytesIO devuelto por el servicio
-        pdf_buffer = get_obtener_codigos_barra(item_code)
+        pdf_buffer = get_obtener_codigos_barra(item_code, entidad)
 
         if not pdf_buffer:
             return jsonify({"message": f"Etiqueta no encontrada para el producto: {item_code}"}), 404

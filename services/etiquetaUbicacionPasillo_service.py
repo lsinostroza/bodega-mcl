@@ -7,7 +7,8 @@ from reportlab.lib.utils import ImageReader
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.enums import TA_CENTER, TA_LEFT
-from reportlab.graphics.shapes import Drawing
+from reportlab.lib import colors
+from reportlab.graphics.shapes import Drawing, Polygon
 
 from config.connSQL import get_connectionSQL
 from models.etiquetaUbicacionPasillo_model import EtiquetaUbicacionPasillo
@@ -19,7 +20,18 @@ def get_etiqueta_ubicacion_pasillo(tipoproducto, pasillo, cuerpo_ini, cuerpo_fin
 
     tipoproducto = tipoproducto.upper()  # Convertir a mayúsculas para la consulta
     pasillo = pasillo.upper()  # Convertir a mayúsculas para la consulta
-    niveles = [nivel.upper().strip() for nivel in niveles if nivel.strip()]  # Convertir a mayúsculas y dividir los niveles recibidos como cadena
+    """
+    los niveles se reciben como lista, por ejemplo: ['A', 'B', 'C'] y se deben procesar en el ciclo para generar las etiquetas
+    por separado cada pasillo, cada cuerpo y cada nivel, y cada posición, por ejemplo: 
+    si el cuerpo_ini es 1 y el cuerpo_fin es 3, los niveles van desde la letra A a la C  y pueden ser uno o más segun posiciones
+    las etiquetas se deben generar para:
+    PASILLO A, Cuerpo 1, Nivel A, Posición 1
+    PASILLO A, Cuerpo 1, Nivel A, Posición 2...
+    finalizado sigue con el siguiente nivel y así sucesivamente hasta llegar al cuerpo final, luego avanzar al siguiente nivel y así sucesivamente.
+    Ningun etqueta debe tener el mismo codigo de barra ni los niveles agrupados en la descripcion   
+    """
+
+    niveles = [nivel.strip().upper() for nivel in niveles if nivel.strip()]  # Limpiar y convertir a mayúsculas
 
     #validar integer de los cuerpos y posiciones
     cuerpo_val_ini = int(cuerpo_ini) if cuerpo_ini.isdigit() else 0
@@ -27,39 +39,25 @@ def get_etiqueta_ubicacion_pasillo(tipoproducto, pasillo, cuerpo_ini, cuerpo_fin
     posiciones_val = int(posiciones) if posiciones.isdigit() else 0
 
 
-    """
-        Se debe generar un ciclo que genere las etiquetas de acuerdo al pasillo, cuerpos y posiciones, dato relevante el o los niveles, por ejemplo:
-        Si el cuerpo_ini es 1 y el cuerpo_fin es 3, los niveles van desde la letra A a la Z  y pueden ser uno o más, y posiciones es 2, se deben generar etiquetas para:
-        PASILLO A, Cuerpo 1, Nivel A, Posición 1
-        PASILLO A, Cuerpo 1, Nivel A, Posición 2, etc...o
-        PASILLO A, Cuerpo 1, Nivel B, Posición 1
-        PASILLO A, Cuerpo 2, Nivel B, Posición 2
-        El resultado deberá ser un arreglo de objetos EtiquetaProductosPasillo, que luego será procesado para generar el PDF417.
-    """
-
     try:
         
         etiquetasPasillo_list = []
 
-        """
-        Aquí se puede crear un objeto EtiquetaProductosPasillo, con el cuerpo inicial el nivel y las posiciones solicitadas
-        y luego avanzar al siguiente cuerpo con el mismo u otro nivel y posiciones
-        , hasta llegar al cuerpo final, luego avanzar al siguiente nivel y así sucesivamente.
-        """ 
-
+        # Ciclo para generar las etiquetas según los parámetros recibidos
         for cuerpo in range(cuerpo_val_ini, cuerpo_val_fin + 1):
-            for nivel in niveles:
+            for nivel in range(ord(niveles[0]), ord(niveles[-1]) + 1):
                 for posicion in range(1, posiciones_val + 1):
                     num_cuerpo = str(cuerpo).zfill(2)  # Rellenar con ceros a la izquierda si es menor a 2 dígitos
-                    barcode = f"{pasillo}{num_cuerpo}{nivel}{posicion}"
+                    barcode = f"{pasillo}{num_cuerpo}{chr(nivel)}{posicion}"
                     
                     etiqueta = EtiquetaUbicacionPasillo(BarCode=barcode)
                     
                     etiquetasPasillo_list.append(etiqueta)
- 
+
+                    logger.info(f"Etiqueta generada: {barcode}")
 
 
-        return generate_pdf417_barcode(etiquetasPasillo_list) \
+        return generate_pdf417_barcode(etiquetasPasillo_list, tipoproducto) \
         if etiquetasPasillo_list else None
 
 
@@ -67,16 +65,12 @@ def get_etiqueta_ubicacion_pasillo(tipoproducto, pasillo, cuerpo_ini, cuerpo_fin
         logger.error(f"Error al obtener Etiquetas Producto Pasillo: {str(e)}")
         raise Exception(f"Error al obtener Etiquetas Producto Pasillo: {str(e)}")
 
-    # finally:
-    #     try:
-    #         if cursor: cursor.close()
-    #     finally:
-    #         if conn: conn.close()
 
 
-
-def generate_pdf417_barcode(registros, debug=True):
+def generate_pdf417_barcode(registros, tipoproducto, debug=True):
     buffer = BytesIO()
+
+    _nivel=None
 
     # Dimensiones fijas de la etiqueta (50mm x 50mm)
     ANCHO_ETIQUETA = 50 * mm
@@ -89,8 +83,8 @@ def generate_pdf417_barcode(registros, debug=True):
     # DEFINICIÓN DE LAS 3 ZONAS (Coordenadas Y desde abajo hacia arriba)
     # ---------------------------------------------------------
     # ZONA 3 (Inferior): Descripción -> Y: 0mm a 16mm (Alto: 16 mm)
-    Z3_Y = 14 * mm
-    Z3_ALTO = 5 * mm
+    Z3_Y = 2 * mm
+    Z3_ALTO = 14 * mm
 
     # ZONA 2 (Media): Código de Barras / BarCode -> Y: 16mm a 28mm (Alto: 12 mm)
     Z2_Y = 20 * mm
@@ -107,7 +101,7 @@ def generate_pdf417_barcode(registros, debug=True):
             c.setStrokeColorRGB(1, 0, 0)
             c.rect(0, Z1_Y, ANCHO_ETIQUETA, Z1_ALTO)  # Zona 1 (PDF417)
             c.rect(0, Z2_Y, ANCHO_ETIQUETA, Z2_ALTO)  # Zona 2 (BarCode)
-            # c.rect(0, Z3_Y, ANCHO_ETIQUETA, Z3_ALTO)  # Zona 3 (Descripción)
+            c.rect(0, Z3_Y, ANCHO_ETIQUETA, Z3_ALTO)  # Zona 3 (Imagen Triangulo)
 
         # ---------------------------------------------------------
         # ZONA 1 (Superior): Generación de PDF417 con pdf417gen
@@ -167,6 +161,7 @@ def generate_pdf417_barcode(registros, debug=True):
         w_z2, h_z2 = parrafo_z2.wrap(ANCHO_ETIQUETA - (4 * mm), Z2_ALTO)
         pos_y_z2 = Z2_Y + (Z2_ALTO - h_z2) / 2
         parrafo_z2.drawOn(c, 2 * mm, pos_y_z2)
+        
 
         # ---------------------------------------------------------
         # ZONA 3 (Inferior): Descripción
@@ -185,6 +180,67 @@ def generate_pdf417_barcode(registros, debug=True):
         # w_z3, h_z3 = parrafo_z3.wrap(ANCHO_ETIQUETA - (4 * mm), Z3_ALTO)
         # pos_y_z3 = Z3_Y + (Z3_ALTO - h_z3) / 2
         # parrafo_z3.drawOn(c, 2 * mm, pos_y_z3)
+
+
+       # ---------------------------------------------------------
+    # ZONA 3 (Inferior): Dibujo de Triángulos (Arriba y Abajo)
+    # ---------------------------------------------------------
+    # Configuración de estilos para los triángulos (Fondo negro, borde gris 100,100,100)
+        c.setFillColor(colors.black)
+        c.setStrokeColor(colors.Color(100/255.0, 100/255.0, 100/255.0))
+        c.setLineWidth(0.5)
+
+        # Coordenadas base en la Zona 3 (Centro vertical de Z3 = Z3_Y + Z3_ALTO / 2)
+        centro_y = Z3_Y + (Z3_ALTO / 2)
+        radio = 7 * mm  # Tamaño del triángulo ajustado al alto de la zona
+
+
+        if tipoproducto =='HERRAMIENTAS':
+            #extraer del barcode el nivel
+            _nivel = bar_code[3:4]  # Ajusta el índice según la estructura real del código de barras
+
+            if _nivel =='A':
+
+                # --- TRIÁNGULO 2: Apuntando HACIA ABAJO (Lado derecho, ej. X = 35mm) ---
+                cx2 = 25 * mm
+                p_down = c.beginPath()
+                p_down.moveTo(cx2, centro_y - radio)                  # Vértice inferior (punta)
+                p_down.lineTo(cx2 + (radio * 1.5), centro_y + (radio * 0.5))  # Superior derecha
+                p_down.lineTo(cx2 - (radio * 1.5), centro_y + (radio * 0.5))  # Superior izquierda
+                # p_down.closePath()
+                c.drawPath(p_down, fill=1, stroke=1)
+        
+            else:
+                # --- TRIÁNGULO 1: Apuntando HACIA ARRIBA (Lado izquierdo, ej. X = 15mm) ---
+                cx1 = 25 * mm
+                p_up = c.beginPath()
+                p_up.moveTo(cx1, centro_y + radio)                  # Vértice superior (punta)
+                p_up.lineTo(cx1 + (radio * 1.5), centro_y - (radio * 0.5))  # Inferior derecha
+                p_up.lineTo(cx1 - (radio * 1.5), centro_y - (radio * 0.5))  # Inferior izquierda
+                # p_up.closePath()
+                c.drawPath(p_up, fill=1, stroke=1)
+
+
+        if tipoproducto =='REPUESTOS':
+                # --- TRIÁNGULO 1: Apuntando HACIA ARRIBA (Lado izquierdo, ej. X = 15mm) ---
+            cx1 = 25 * mm
+            p_up = c.beginPath()
+            p_up.moveTo(cx1, centro_y + radio)                  # Vértice superior (punta)
+            p_up.lineTo(cx1 + (radio * 1.5), centro_y - (radio * 0.5))  # Inferior derecha
+            p_up.lineTo(cx1 - (radio * 1.5), centro_y - (radio * 0.5))  # Inferior izquierda
+            # p_up.closePath()
+            c.drawPath(p_up, fill=1, stroke=1)
+
+
+        if tipoproducto =='ACCESORIOS':
+                # --- TRIÁNGULO 2: Apuntando HACIA ABAJO (Lado derecho, ej. X = 35mm) ---
+            cx2 = 25 * mm
+            p_down = c.beginPath()
+            p_down.moveTo(cx2, centro_y - radio)                  # Vértice inferior (punta)
+            p_down.lineTo(cx2 + (radio * 1.5), centro_y + (radio * 0.5))  # Superior derecha
+            p_down.lineTo(cx2 - (radio * 1.5), centro_y + (radio * 0.5))  # Superior izquierda
+            # p_down.closePath()
+            c.drawPath(p_down, fill=1, stroke=1)
 
 
         c.showPage()

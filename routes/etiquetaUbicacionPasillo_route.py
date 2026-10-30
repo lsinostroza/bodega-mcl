@@ -13,7 +13,7 @@ def listar_etiqueta_ubicacion_pasillo(tipo_producto):
         pasillo = request.args.get('pasillo', '').strip() 
         cuerpo_ini = request.args.get('pini', '').strip() #extrae caracteres del 2 hacia adelante
         cuerpo_fin = request.args.get('pfin', '').strip() #extrae caracteres del 2 hacia adelante
-        niveles = request.args.getlist('niveles') # Obtener uno o mas niveles, ejemplo: puede ser A o A,B,C o A,B,C,D,E,F,G,H,I,J,K,L,M,N,O,P,Q,R,S,T,U,V,W,X,Y,Z
+        niveles = request.args.get('niveles', '').strip().split(',')  # recibir niveles separados por coma y convertirlos en lista
         posiciones = request.args.get('posiciones', '').strip()  # Obtener posiciones como cadena
 
         logger.info(f"Parametros recibidos - Tipo: {tipo_producto.upper()}, Pasillo: {pasillo}, PIni: {cuerpo_ini}, PFin: {cuerpo_fin}, Niveles: {niveles}, Posiciones: {posiciones}")
@@ -22,8 +22,13 @@ def listar_etiqueta_ubicacion_pasillo(tipo_producto):
             return jsonify({"error": "Faltan parámetros requeridos"}), 400
 
       
-        # Generar el PDF en memoria
-        pdf_buffer = get_etiqueta_ubicacion_pasillo(tipo_producto.upper(), pasillo, cuerpo_ini, cuerpo_fin, niveles, posiciones)
+        """
+        Generar el PDF en memoria, debe generar una llamada a la función de servicio para que las etiquetas de ubicacion
+         se generen de acuerdo al pasillo, cuerpo, niveles y posiciones seleccionados,
+         ejemplo: si el cuerpo_ini es 1 y el cuerpo_fin es 3, los niveles van desde la letra A a la C
+         y pueden ser uno o más segun posiciones
+        """
+        pdf_buffer = get_etiqueta_ubicacion_pasillo(tipo_producto.upper(), pasillo, cuerpo_ini, cuerpo_fin, niveles=niveles, posiciones=posiciones)
 
         if not pdf_buffer:
             return jsonify({"message": f"Etiqueta no encontrada para los productos: {tipo_producto} del pasillo: {pasillo}"}), 404

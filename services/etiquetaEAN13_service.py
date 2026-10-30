@@ -12,29 +12,35 @@ from utils.logger import configurar_logger
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.graphics.shapes import Drawing
-from reportlab.graphics.barcode.eanbc import Ean13BarcodeWidget
+# from reportlab.graphics.barcode.eanbc import Ean13BarcodeWidget
+from reportlab.graphics.barcode import createBarcodeDrawing
 
 logger = configurar_logger()
 
-def get_obtener_codigos_barra(item_code):
+def get_obtener_codigos_barra(item_code, card_code):
 
-    # if not item_code:
-    #    return None 
+    if not item_code or not card_code:
+        sql_where = " "
+    else:
+        sql_where = " and t0.\"ItemCode\" = ? and t1.\"U_CardCode\" = ? "
+
 
     try:
         conn = get_connection()
         cursor = conn.cursor()
 
         query = """
-                Select distinct t0."ItemCode", substring(t0."ItemName",1,25) as "Descripcion", t0."CodeBars" as "CodigoBarra", t1."U_EAN" as "EAN", t1."U_DUN14" as "DUN14", t1."U_UMP" as "UMP", t2."ItmsGrpNam" as "TipoProducto" 
+                Select distinct t0."ItemCode", substring(t0."ItemName",1,25) as "Descripcion", t0."CodeBars" as "CodigoBarra" 
+                    , t1."U_EAN" as "EAN", t1."U_DUN14" as "DUN14", t1."U_UMP" as "UMP", t2."ItmsGrpNam" as "TipoProducto" 
                     , t1."U_SKUClinete" as "SKUCliente", t1."Name" as "Cliente", t1."U_CardCode" as "CardCode"
-                    From "CLPRDMAKITA"."OITM" T0
-                    LEFT JOIN "CLPRDMAKITA"."@MCL_DUN14" T1 on t1."U_ItemCode"=t0."ItemCode"
+                    From "CLPRDMAKITA"."@MCL_DUN14" T1
+                    LEFT JOIN "CLPRDMAKITA"."OITM" T0 on t0."ItemCode"=t1."U_ItemCode"
                     LEFT JOIN "CLPRDMAKITA"."OITB" T2 on t2."ItmsGrpCod" = t0."ItmsGrpCod"
-                    Where t0."ItemCode" = ? 
-                    order by 7,1 
+                    """ + sql_where + """
+                    order by 10,7,1 
                 """
-        cursor.execute(query, (item_code,))
+        
+        cursor.execute(query, (item_code, card_code))
         rows = cursor.fetchall()
 
         codigosbarra_list = []
@@ -129,28 +135,33 @@ def generate_ean13_barcode(registros, debug=False):
             codigo = "0".join(barcode_data)
         elif largo <= 11:
             codigo = "999999999999"  # Ajustado a 12/13 caracteres para evitar crash de ReportLab
-        else:
+        elif largo == 13:
             codigo = barcode_data
 
         logger.info(f"Largo EAN: {largo} | EAN procesado: {codigo}")
 
-        d = Drawing(ANCHO_ETIQUETA, Z2_ALTO)
-        barcode = eanbc.Ean13BarcodeWidget(
+        # --- REEMPLAZO CON createBarcodeDrawing ---
+        # Esta función crea automáticamente el objeto Drawing con el código de barras adentro
+        barcode_drawing = createBarcodeDrawing(
+            'EAN13',
             value=codigo,
             barHeight=22 * mm,   # Alto de las barras verticales
-            barWidth=0.40 * mm,  # Ancho de las barras (se adapta bien a ~38mm)
-            humanReadable=True,
+            barWidth=0.40 * mm,  # Ancho de las barras
+            humanReadable=True,  # Muestra el texto inferior numérico
             fontSize=10
         )
 
         # Centrar horizontalmente el código de barras en la Zona 2
-        bounds = barcode.getBounds()
+        # Nota: getBounds() opera directamente sobre el objeto devuelto por createBarcodeDrawing
+        bounds = barcode_drawing.getBounds()
         ancho_bc = bounds[2] - bounds[0]
         bc_x = (ANCHO_ETIQUETA - ancho_bc) / 2
 
-        d.add(barcode)
-        d.drawOn(c, bc_x, Z2_Y + (Z2_ALTO - 22 * mm) / 2)
-
+        # Dibujar directamente en el canvas original 'c' sin contenedores extra
+        # Mantenemos exactamente tu misma fórmula matemática de posicionamiento
+        barcode_drawing.drawOn(c, bc_x, Z2_Y + (Z2_ALTO - 22 * mm) / 2)
+        
+        
         # ---------------------------------------------------------
         # ZONA 3: Descripción (Inferior)
         # ---------------------------------------------------------

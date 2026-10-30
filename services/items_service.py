@@ -30,6 +30,7 @@ def get_items():
 
         cursor.close()
         conn.close()
+        
         return items
 
     except Exception as e:
