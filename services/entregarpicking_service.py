@@ -8,13 +8,15 @@ def actualizar_entregas(entregas):
     resultados = []
     errores = []
 
+    conn = None
+    connSQL = None
+
     try:
         conn = get_connection()
         cursor = conn.cursor()
 
         connSQL = get_connectionSQL()
         cursorSQL = connSQL.cursor()
-
 
         for entrega in entregas:
             doc_entry = entrega.get("DocEntry")
@@ -23,81 +25,107 @@ def actualizar_entregas(entregas):
             try:
                 if tipo_venta == "TRASLADOS":
                     query = f"""UPDATE "CLPRDMAKITA"."OWTR" SET "U_GeneraDTE" = 'OK' WHERE "DocEntry" = {doc_entry}"""
-
+                    cursor.execute(query)
+                    
+                    resultados.append({"DocEntry": doc_entry, "TipoVenta": tipo_venta, "status": "OK"})
+                    logger.info(f"DocEntry {doc_entry} (TRASLADOS) actualizado correctamente.")
+                
                 else:
-
-                    comuna_dest = buscar_comunas_conductor(doc_entry)
-
-                    query_dest = """ Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = ? """
-                    cursorSQL.execute(query_dest,(comuna_dest))
+                    # 1. Buscar comunas en HANA para este DocEntry
+                    comunas = buscar_comunas_conductor(cursor, doc_entry)
                     
-                    rows = cursorSQL.fetchall()
-                    
-                    for r in rows:
-                        run_conductor = getattr(r, 'RUNConductor', '')
-                        chofer = getattr(r, 'Nombre','')
-                        vehiculo = getattr(r, 'Patente','')
+                    if not comunas:
+                        raise ValueError(f"No se encontraron comunas/destinos para el DocEntry {doc_entry}")
 
+                    # 2. Consultar conductores en SQL Server por cada comuna encontrada
+                    actualizado_alguno = False
+                    for comuna_dest in comunas:
+                        query_dest = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = ?"""
+                        cursorSQL.execute(query_dest, (comuna_dest,))
+                        rows = cursorSQL.fetchall()
+                        
+                        for r in rows:
+                            # Dependiendo del conector, se accede por índice o atributo. Usamos índice o getattr seguro.
+                            run_conductor = getattr(r, 'RUNConductor', r[0] if len(r) > 0 else '')
+                            chofer = getattr(r, 'Nombre', r[1] if len(r) > 1 else '')
+                            vehiculo = getattr(r, 'Patente', r[2] if len(r) > 2 else '')
 
-                    query = f"""UPDATE "CLPRDMAKITA"."ODLN" 
-                            SET "U_GeneraDTE" = 'OK', "U_NXPatente" = {vehiculo}, "U_NXNomCho" = {chofer}, "U_NXRutCho" = {run_conductor} 
-                            WHERE "DocEntry" = {doc_entry}
+                            # Escapar comillas simples por seguridad básica si hay nombres con apóstrofes (ej. O'Higgins)
+                            chofer_escaped = str(chofer).replace("'", "''")
+                            vehiculo_escaped = str(vehiculo).replace("'", "''")
+                            run_escaped = str(run_conductor).replace("'", "''")
+
+                            query = f"""UPDATE "CLPRDMAKITA"."ODLN" 
+                                        SET "U_GeneraDTE" = 'OK', 
+                                            "U_NXPatente" = '{vehiculo_escaped}', 
+                                            "U_NXNomCho" = '{chofer_escaped}', 
+                                            "U_NXRutCho" = '{run_escaped}' 
+                                        WHERE "DocEntry" = {doc_entry}"""
                             
-                        """
+                            logger.info(f"Ejecutando query HANA: {query}")
+                            cursor.execute(query)
+                            actualizado_alguno = True
 
-                cursor.execute(query)
-
-                resultados.append({"DocEntry": doc_entry, "TipoVenta": tipo_venta, "status": "OK"})
-                logger.info(f"DocEntry {doc_entry} actualizado correctamente con TipoVenta '{tipo_venta}'.")
+                    if actualizado_alguno:
+                        resultados.append({"DocEntry": doc_entry, "TipoVenta": tipo_venta, "status": "OK"})
+                        logger.info(f"DocEntry {doc_entry} actualizado correctamente con datos de SQL Server.")
+                    else:
+                        raise ValueError(f"No se encontró conductor en SQL Server para las comunas del DocEntry {doc_entry}")
 
             except Exception as e:
                 errores.append({"DocEntry": doc_entry, "TipoVenta": tipo_venta, "error": str(e)})
                 logger.error(f"Error al actualizar DocEntry {doc_entry} con TipoVenta '{tipo_venta}': {e}")
 
         conn.commit()
-        cursor.close()
-        conn.close()
 
     except Exception as e:
-        logger.error(f"Error de conexión a SAP HANA: {e}")
-        return {"error": str(e)}
-
-    return {"actualizados": resultados, "errores": errores}
-
-
-def buscar_comunas_conductor(doc_entry):
-
-    try:
-        conn = get_connection()
-        cursor = conn.cursor()
-
-        query="""
-                Select Distinct t0."DocEntry", t0."DocNum", t0."CardCode", t2."CardFName", t1."CityS" as "Ciudad", t1."CountyS" as "Comuna"  
-                From "CLPRDMAKITA"."ODLN" T0
-                LEFT JOIN "CLPRDMAKITA"."DLN12" T1 on t1."DocEntry" = t0."DocEntry"
-                LEFT JOIN "CLPRDMAKITA"."OCRD" T2 on t2."CardCode" = t0."CardCode"
-                WHERE t0."DocNum" = ?
-            """
-
-        cursor.execute(query,(doc_entry))
-        rows = cursor.fetchall()
-        
-        # obtener resultado del query y retornar comuna y ciudad para consultar el conductor y patente del conductor
-        comunas = []
-
-        for comuna_despacho in rows:
-            comunas.append({"Comuna": str(comuna_despacho).strip()})
-        
-        return comunas
-
-    except Exception as e:
-        logger.error(f"Datos conductor no encontrado")
+        logger.error(f"Error general en la conexión o transacción: {e}")
+        if conn:
+            try: conn.rollback()
+            except: pass
         return {"error": str(e)}
 
     finally:
-        if cursor:
+        if 'cursor' in locals() and cursor:
             try: cursor.close()
+            except: pass
+        if 'cursorSQL' in locals() and cursorSQL:
+            try: cursorSQL.close()
             except: pass
         if conn:
             try: conn.close()
             except: pass
+        if connSQL:
+            try: connSQL.close()
+            except: pass
+
+    return {"actualizados": resultados, "errores": errores}
+
+
+def buscar_comunas_conductor(cursor, doc_entry):
+    """Busca las comunas de despacho (CountyS) asociadas a un DocEntry en HANA."""
+    try:
+        query = """
+                SELECT DISTINCT T1."CountyS"
+                FROM "CLPRDMAKITA"."ODLN" T0
+                LEFT JOIN "CLPRDMAKITA"."DLN12" T1 ON T1."DocEntry" = T0."DocEntry"
+                WHERE T0."DocEntry" = ?
+                """
+
+        cursor.execute(query, (doc_entry,))
+        rows = cursor.fetchall()
+        
+        comunas = []
+        for row in rows:
+            # Extraer el campo CountyS (asumiendo que viene en la primera columna o accediendo por nombre/índice)
+            comuna = row[0] if row and row[0] else None
+            if comuna:
+                comunas.append(str(comuna).strip())
+        
+        return comunas
+
+    except Exception as e:
+        logger.error(f"Error al buscar comunas para DocEntry {doc_entry}: {e}")
+        return []
+
+        
