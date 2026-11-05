@@ -43,6 +43,11 @@ from routes.etiquetaEAN13_route import etiquetaEAN13_bp
 from routes.etiquetaProductoPasillo_route  import etiquetaProductoPasillo_bp
 from routes.etiquetaUbicacionPasillo_route import etiquetaUbicacionPasillo_bp
 from routes.codigosBarra_route import codigo_barra_bp  
+from routes.conductorDespacho_route import conductor_despacho_bp  
+from routes.patenteDespacho_route import patente_despacho_bp
+from routes.destinosDespacho_route import destinos_despacho_bp
+from routes.conductorAsignado_route import conductor_asignado_bp
+from routes.repartosDespacho_route import repartos_despacho_bp 
 
 load_dotenv()
 
@@ -94,7 +99,13 @@ def create_app():
     app.register_blueprint(etiquetaProductoPasillo_bp, url_prefix="/api")  # Registro del blueprint de etiquetaProductoPasillo
     app.register_blueprint(etiquetaUbicacionPasillo_bp, url_prefix="/api")  # Registro del blueprint de etiquetaUbicacionPasillo
     app.register_blueprint(codigo_barra_bp, url_prefix="/api")  # Registro del blueprint de codigosBarra
-
+    app.register_blueprint(conductor_despacho_bp, url_prefix="/api")  # Registro del blueprint de conductores de despacho
+    app.register_blueprint(patente_despacho_bp, url_prefix="/api")  # Registro del blueprint de patentes de despacho
+    app.register_blueprint(destinos_despacho_bp, url_prefix="/api")  # Registro del blueprint de destinos de despacho
+    app.register_blueprint(conductor_asignado_bp, url_prefix="/api")  # Registro del blueprint de conductores asignados
+    app.register_blueprint(repartos_despacho_bp, url_prefix="/api")  # Registro del blueprint de repartos de despacho
+    
+    
     # Métricas de tiempo por request
     @app.before_request
     def start_timer():

@@ -35,17 +35,23 @@ def actualizar_entregas(entregas):
                     comunas = buscar_comunas_conductor(cursor, doc_entry)
                     
                     if not comunas:
+                        comunas = "Despacho CD MCC"
                         raise ValueError(f"No se encontraron comunas/destinos para el DocEntry {doc_entry}")
 
                     # 2. Consultar conductores en SQL Server por cada comuna encontrada
+
+                    logger.info(f"DocEntry {doc_entry} con despacho comuna {comunas}.")
+
                     actualizado_alguno = False
                     for comuna_dest in comunas:
+
                         query_dest = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = ?"""
                         cursorSQL.execute(query_dest, (comuna_dest,))
                         rows = cursorSQL.fetchall()
                         
                         for r in rows:
                             # Dependiendo del conector, se accede por índice o atributo. Usamos índice o getattr seguro.
+                            
                             run_conductor = getattr(r, 'RUNConductor', r[0] if len(r) > 0 else '')
                             chofer = getattr(r, 'Nombre', r[1] if len(r) > 1 else '')
                             vehiculo = getattr(r, 'Patente', r[2] if len(r) > 2 else '')
@@ -55,6 +61,7 @@ def actualizar_entregas(entregas):
                             vehiculo_escaped = str(vehiculo).replace("'", "''")
                             run_escaped = str(run_conductor).replace("'", "''")
 
+
                             query = f"""UPDATE "CLPRDMAKITA"."ODLN" 
                                         SET "U_GeneraDTE" = 'OK', 
                                             "U_NXPatente" = '{vehiculo_escaped}', 
@@ -62,7 +69,6 @@ def actualizar_entregas(entregas):
                                             "U_NXRutCho" = '{run_escaped}' 
                                         WHERE "DocEntry" = {doc_entry}"""
                             
-                            logger.info(f"Ejecutando query HANA: {query}")
                             cursor.execute(query)
                             actualizado_alguno = True
 
@@ -127,5 +133,5 @@ def buscar_comunas_conductor(cursor, doc_entry):
     except Exception as e:
         logger.error(f"Error al buscar comunas para DocEntry {doc_entry}: {e}")
         return []
-
+        
         
