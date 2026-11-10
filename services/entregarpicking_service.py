@@ -72,9 +72,13 @@ def actualizar_entregas(entregas):
                             cursor.execute(query)
                             actualizado_alguno = True
 
+                            #una vez que se actauliza, debe insertar un registro en la tabla de logs de entregas
+                            guardar_log_entrega(doc_entry, tipo_venta, "OK", f"DocEntry {doc_entry} actualizado.")
+
                     if actualizado_alguno:
                         resultados.append({"DocEntry": doc_entry, "TipoVenta": tipo_venta, "status": "OK"})
                         logger.info(f"DocEntry {doc_entry} actualizado correctamente con datos de SQL Server.")
+
                     else:
                         raise ValueError(f"No se encontró conductor en SQL Server para las comunas del DocEntry {doc_entry}")
 
@@ -98,6 +102,7 @@ def actualizar_entregas(entregas):
         if 'cursorSQL' in locals() and cursorSQL:
             try: cursorSQL.close()
             except: pass
+
         if conn:
             try: conn.close()
             except: pass
@@ -134,4 +139,32 @@ def buscar_comunas_conductor(cursor, doc_entry):
         logger.error(f"Error al buscar comunas para DocEntry {doc_entry}: {e}")
         return []
         
+
+
+def guardar_log_entrega(doc_entry, tipo_venta, status, mensaje):
+    """Guarda un registro de log en la tabla de logs de entregas."""
+
+    try:
+        connSQL = get_connectionSQL()
+        cursorSQL = connSQL.cursor()
+
+        query_log = """INSERT INTO dbo.LogEntregas (DocEntry,TipoVenta,GeneraDTE,FechaRegistro) 
+                       VALUES (?, ?, ?, getdate() )"""
         
+        cursorSQL.execute(query_log, (doc_entry, tipo_venta, status,))
+        connSQL.commit()
+
+        logger.info(f"{query_log}, ({doc_entry}, {tipo_venta}, {status})")
+        logger.info(f"Log guardado para DocEntry {doc_entry} con status '{status}' | {mensaje}.")
+
+    except Exception as e:
+        logger.error(f"Error al guardar log para DocEntry {doc_entry}: {e}")        
+
+    finally:
+        if 'cursorSQL' in locals() and cursorSQL:
+            try: cursorSQL.close()
+            except: pass
+        if connSQL:
+            try: connSQL.close()
+            except: pass
+
