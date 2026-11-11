@@ -34,33 +34,31 @@ def actualizar_entregas(entregas):
                     # 1. Buscar comunas en HANA para este DocEntry
                     comunas = buscar_comunas_conductor(cursor, doc_entry)
                     
-                    if not comunas:
-                        comunas = "Despacho CD MCC"
-                        raise ValueError(f"No se encontraron comunas/destinos para el DocEntry {doc_entry}")
-
-                    # 2. Consultar conductores en SQL Server por cada comuna encontrada
-
-                    logger.info(f"DocEntry {doc_entry} con despacho comuna {comunas}.")
 
                     actualizado_alguno = False
                     for comuna_dest in comunas:
 
-                        query_dest = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = ?"""
-                        cursorSQL.execute(query_dest, (comuna_dest,))
+                        query_dest1 = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = ?""" 
+
+                        cursorSQL.execute(query_dest1, (comuna_dest,))
                         rows = cursorSQL.fetchall()
+
+                        if rows is None or len(rows) == 0:
+                            query_dest1 = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = 'Despacho CD MCC' """ 
+
+                            cursorSQL.execute(query_dest1)
+                            rows = cursorSQL.fetchall()
+
                         
                         for r in rows:
-                            # Dependiendo del conector, se accede por índice o atributo. Usamos índice o getattr seguro.
-                            
                             run_conductor = getattr(r, 'RUNConductor', r[0] if len(r) > 0 else '')
                             chofer = getattr(r, 'Nombre', r[1] if len(r) > 1 else '')
                             vehiculo = getattr(r, 'Patente', r[2] if len(r) > 2 else '')
 
-                            # Escapar comillas simples por seguridad básica si hay nombres con apóstrofes (ej. O'Higgins)
+                            # Escapar comillas simples por seguridad básica
                             chofer_escaped = str(chofer).replace("'", "''")
                             vehiculo_escaped = str(vehiculo).replace("'", "''")
                             run_escaped = str(run_conductor).replace("'", "''")
-
 
                             query = f"""UPDATE "CLPRDMAKITA"."ODLN" 
                                         SET "U_GeneraDTE" = 'OK', 
@@ -72,15 +70,16 @@ def actualizar_entregas(entregas):
                             cursor.execute(query)
                             actualizado_alguno = True
 
-                            #una vez que se actauliza, debe insertar un registro en la tabla de logs de entregas
-                            guardar_log_entrega(doc_entry, tipo_venta, "OK", f"DocEntry {doc_entry} actualizado.")
 
                     if actualizado_alguno:
                         resultados.append({"DocEntry": doc_entry, "TipoVenta": tipo_venta, "status": "OK"})
                         logger.info(f"DocEntry {doc_entry} actualizado correctamente con datos de SQL Server.")
+                            # Registrar log de entrega
+                        guardar_log_entrega(doc_entry, tipo_venta, "OK", f"DocEntry {doc_entry} actualizado.")
 
                     else:
-                        raise ValueError(f"No se encontró conductor en SQL Server para las comunas del DocEntry {doc_entry}")
+                        raise ValueError(f"No se Actualizo el registro para el DocEntry {doc_entry}")
+
 
             except Exception as e:
                 errores.append({"DocEntry": doc_entry, "TipoVenta": tipo_venta, "error": str(e)})
@@ -125,14 +124,16 @@ def buscar_comunas_conductor(cursor, doc_entry):
 
         cursor.execute(query, (doc_entry,))
         rows = cursor.fetchall()
-        
+
         comunas = []
+
         for row in rows:
             # Extraer el campo CountyS (asumiendo que viene en la primera columna o accediendo por nombre/índice)
             comuna = row[0] if row and row[0] else None
             if comuna:
                 comunas.append(str(comuna).strip())
         
+        logger.info(f"Comunas encontradas para DocEntry {doc_entry}: {comunas}")
         return comunas
 
     except Exception as e:
@@ -148,13 +149,24 @@ def guardar_log_entrega(doc_entry, tipo_venta, status, mensaje):
         connSQL = get_connectionSQL()
         cursorSQL = connSQL.cursor()
 
-        query_log = """INSERT INTO dbo.LogEntregas (DocEntry,TipoVenta,GeneraDTE,FechaRegistro) 
-                       VALUES (?, ?, ?, getdate() )"""
-        
-        cursorSQL.execute(query_log, (doc_entry, tipo_venta, status,))
+        query_check = """SELECT COUNT(*) FROM dbo.LogEntregas WHERE DocEntry = ? """
+        cursorSQL.execute(query_check, (doc_entry,))
+        log_exists = cursorSQL.fetchone()[0] > 0
+
+        if not log_exists:
+            query_log = """INSERT INTO dbo.LogEntregas (DocEntry,TipoVenta,GeneraDTE,FechaRegistro) 
+                           VALUES (?, ?, ?, getdate() )"""
+    
+            cursorSQL.execute(query_log, (doc_entry, tipo_venta, status,))
+
+        else:
+            query_log = """UPDATE dbo.LogEntregas 
+                           SET TipoVenta = ?, GeneraDTE = ?, FechaRegistro = getdate() 
+                           WHERE DocEntry = ?"""
+            cursorSQL.execute(query_log, (tipo_venta, status, doc_entry))
+
         connSQL.commit()
 
-        logger.info(f"{query_log}, ({doc_entry}, {tipo_venta}, {status})")
         logger.info(f"Log guardado para DocEntry {doc_entry} con status '{status}' | {mensaje}.")
 
     except Exception as e:
