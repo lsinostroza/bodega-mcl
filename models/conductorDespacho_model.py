@@ -1,14 +1,14 @@
 class ConductorDespachoModel:
-    def __init__(self, IndexID, FldValue, Descr):
-        self.IndexID = IndexID
-        self.FldValue = FldValue
-        self.Descr = Descr
+    def __init__(self, Id, RUNConductor, Nombre):
+        self.id = Id
+        self.run_conductor = RUNConductor
+        self.nombre = Nombre
 
     def to_dict(self):
         return {
-            "IndexID": self.IndexID,
-            "FldValue": self.FldValue,
-            "Descr": self.Descr
+            "Id": self.id,
+            "RUNConductor": self.run_conductor,
+            "Nombre": self.nombre
         }
     
 

@@ -6,7 +6,7 @@ def get_destinos_despacho():
         connection = get_connectionSQL()
         cursor = connection.cursor()
 
-        query=""" Select distinct Destino from sap.dbo.ConductorEntregas where destino is not null order by 1   """
+        query=""" Select distinct Destino from sap.dbo.DestinoTransporte order by 1   """
 
         # Ejecutar la consulta SQL para obtener los destinos de despacho
         cursor.execute(query)

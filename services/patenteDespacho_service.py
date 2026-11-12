@@ -1,29 +1,20 @@
-from config.conn import get_connection
-from models.conductorDespacho_model import ConductorDespachoModel
+from config.connSQL import get_connectionSQL    
+from models.patenteDespacho_model import PatenteDespachoModel
 
 def get_patente_despacho():
     try:
-        conn = get_connection()
+        conn = get_connectionSQL()
         cursor = conn.cursor()
 
-        query = """
-                    Select T1."IndexID", t1."FldValue", t1."Descr" 
-                    From "CLPRDMAKITA"."CUFD" T0
-                    LEFT JOIN "CLPRDMAKITA"."UFD1" T1 on t1."FieldID"=t0."FieldID" and t1."TableID"=t0."TableID"
-                    Where t0."TableID"='ODLN' and t0."AliasID" = 'NXPatente' 
-
-                """
+        query = """ Select Id, Patente from sap.dbo.PatenteTransporte order by 1 """
 
         cursor.execute(query)
         rows = cursor.fetchall()
 
         patentes_despacho = []
         for row in rows:
-            patente_despacho = ConductorDespachoModel(*row)
+            patente_despacho = PatenteDespachoModel(*row)
             patentes_despacho.append(patente_despacho.to_dict())
-
-        cursor.close()
-        conn.close()
 
         if not patentes_despacho:
             return None
@@ -32,4 +23,10 @@ def get_patente_despacho():
 
     except Exception as e:
         raise Exception(f"Error al obtener las patentes de despacho: {str(e)}")
-    
+
+    finally:
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+                

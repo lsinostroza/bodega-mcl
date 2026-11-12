@@ -12,6 +12,7 @@ def get_conductores_asignados():
                 case when isnull(ZonaReparto,'')='' then '' else ZonaReparto end as ZonaReparto, 
                 case when isnull(Activo,'')='' then '' else Activo end as Activo 
                 FROM sap.dbo.ConductorEntregas 
+                Where Activo = 'S' 
                 """
 
         cursor.execute(query)

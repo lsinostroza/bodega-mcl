@@ -38,13 +38,13 @@ def actualizar_entregas(entregas):
                     actualizado_alguno = False
                     for comuna_dest in comunas:
 
-                        query_dest1 = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = ?""" 
+                        query_dest1 = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = ? and activo='S' """ 
 
                         cursorSQL.execute(query_dest1, (comuna_dest,))
                         rows = cursorSQL.fetchall()
 
                         if rows is None or len(rows) == 0:
-                            query_dest1 = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = 'Despacho CD MCC' """ 
+                            query_dest1 = """Select distinct RUNConductor, Nombre, Patente from SAP.dbo.ConductorEntregas where Destino = 'Despacho CD MCC' and activo='S' """ 
 
                             cursorSQL.execute(query_dest1)
                             rows = cursorSQL.fetchall()
