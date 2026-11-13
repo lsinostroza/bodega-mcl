@@ -50,6 +50,7 @@ from routes.conductorAsignado_route import conductor_asignado_bp
 from routes.repartosDespacho_route import repartos_despacho_bp 
 from routes.actualizaConductorDespacho_route import actualiza_conductor_despacho_bp
 from routes.estatusConductorDespacho_route import actualiza_estatus_conductor_despacho_bp
+from routes.nuevoTransporte_route import nuevoTransporte_bp
 
 load_dotenv()
 
@@ -108,6 +109,8 @@ def create_app():
     app.register_blueprint(repartos_despacho_bp, url_prefix="/api")  # Registro del blueprint de repartos de despacho
     app.register_blueprint(actualiza_conductor_despacho_bp, url_prefix="/api")  # Registro del blueprint de actualización de conductor de despacho
     app.register_blueprint(actualiza_estatus_conductor_despacho_bp, url_prefix="/api")  # Registro del blueprint de actualización de estatus de conductor de despacho    
+    app.register_blueprint(nuevoTransporte_bp, url_prefix="/api")  # Registro del blueprint de nuevo transporte
+
     
     # Métricas de tiempo por request
     @app.before_request
