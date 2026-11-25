@@ -16,17 +16,17 @@ def nuevo_transporte():
 
     try:
 
-        if accion == "Conductor" and (not nombre or not codigo):
-            return jsonify({"error": "Los campos 'Nombre' y 'RUN' son obligatorios para la acción 'Conductor'."}), 400
+        # if accion == "Conductor" and (not nombre or not codigo):
+        #     return jsonify({"error": "Los campos 'Nombre' y 'RUN' son obligatorios para la acción 'Conductor'."}), 400
 
-        if accion == "Patente" and not patente:
-            return jsonify({"error": "El campo 'Patente' es obligatorio para la acción 'Patente'."}), 400   
+        # if accion == "Patente" and not patente:
+        #     return jsonify({"error": "El campo 'Patente' es obligatorio para la acción 'Patente'."}), 400   
 
-        if accion == "Destino" and not destino:
-            return jsonify({"error": "El campo 'Destino' es obligatorio para la acción 'Destino'."}), 400   
+        # if accion == "Destino" and not destino:
+        #     return jsonify({"error": "El campo 'Destino' es obligatorio para la acción 'Destino'."}), 400   
         
-        if accion == "Zona" and not zona:
-            return jsonify({"error": "El campo 'Zona' es obligatorio para la acción 'Zona'."}), 400
+        # if accion == "Zona" and not zona:
+        #     return jsonify({"error": "El campo 'Zona' es obligatorio para la acción 'Zona'."}), 400
 
 
         resultado = crud_nuevo_transporte(accion, nombre, codigo, patente, destino, zona)

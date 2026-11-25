@@ -39,8 +39,7 @@ def crud_nuevo_transporte(accion, nombre, codigo, patente, destino, zona):
                 logger.info(f"La patente {patente} ya existe en la base de datos.")
                 return {"mensaje": f"La patente {patente} ya existe en la base de datos."}
             else:
-                query = """INSERT INTO sap.dbo.PatenteTransporte (Patente)
-                    values (?)"""
+                query = """INSERT INTO sap.dbo.PatenteTransporte (Patente) values (?) """
                 cursor.execute(query, (patente,))
                 conn.commit()
 
