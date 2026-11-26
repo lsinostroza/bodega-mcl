@@ -77,11 +77,8 @@ def get_pickingReservado_tipoproducto(numero_orden, tipo_producto):
         raise ValueError("El número de orden no puede estar vacío.")
 
     if not tipo_producto:
-        qtext = " "
-    else:
-        qtext='  and t4."ItmsGrpNam" = ? '
+        raise ValueError("El tipo de producto no puede estar vacío.")
 
-    
 
     try:
         conn = get_connection()
@@ -122,8 +119,8 @@ def get_pickingReservado_tipoproducto(numero_orden, tipo_producto):
                     LEFT JOIN "CLPRDMAKITA"."OBIN" T8 on T8."AbsEntry" = t0."BinAbs" 
                     LEFT JOIN "CLPRDMAKITA"."RDR12" T9 on t9."DocEntry" = t5."DocEntry" 
                     LEFT JOIN "CLPRDMAKITA"."MCL_vTipoProductoOV" TP on tp."DocEntry" = t5."DocEntry" 
-                    Where t2."AbsEntry" = ? 
-                    """ + qtext + """
+                    Where t2."AbsEntry" = ? and t4."ItmsGrpNam" = ? 
+                    
                 """
         cursor.execute(query, (numero_orden, tipo_producto))
         rows = cursor.fetchall()
@@ -132,6 +129,7 @@ def get_pickingReservado_tipoproducto(numero_orden, tipo_producto):
         for row in rows:
             pickingReservado = PickingReservado(*row)
             pickingReservado_list.append(pickingReservado.to_dict())
+            
         return pickingReservado_list
 
     except Exception as e:
