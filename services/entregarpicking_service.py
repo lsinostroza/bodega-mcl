@@ -113,10 +113,10 @@ def actualizar_entregas(entregas):
 
 
 def buscar_comunas_conductor(cursor, doc_entry):
-    """Busca las comunas de despacho (CountyS) asociadas a un DocEntry en HANA."""
+    """Busca las comunas de despacho (CountyS) o Ciudad (CityS) asociadas a un DocEntry en HANA."""
     try:
         query = """
-                SELECT DISTINCT T1."CountyS"
+                SELECT DISTINCT case when ifnull(T1."CountyS",'')='' then T1."CityS" else T1."CountyS" end as "Destino"
                 FROM "CLPRDMAKITA"."ODLN" T0
                 LEFT JOIN "CLPRDMAKITA"."DLN12" T1 ON T1."DocEntry" = T0."DocEntry"
                 WHERE T0."DocEntry" = ?
