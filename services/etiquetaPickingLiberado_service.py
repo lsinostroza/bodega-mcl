@@ -96,6 +96,7 @@ def generate_pdf417_barcode(registros):
     c = canvas.Canvas(buffer, pagesize=(ancho_etiqueta, alto_etiqueta))
     c.setTitle("Etiquetas Picking")
 
+    tipo_producto=""
 
     for row in registros:
 
@@ -117,8 +118,13 @@ def generate_pdf417_barcode(registros):
 
                 )
 
+        tipo_producto = (f"{row.TipoProducto}")
 
-        barcode_data = (f"{row.ItemLiberado}")
+        if tipo_producto == "HERRAMIENTAS":
+            barcode_data = (f"{row.OrdenVenta}")
+        else:
+            barcode_data = (f"{row.ItemLiberado}")
+
 
         texto = f"""
                 {row.Cliente}<br/> 
@@ -177,7 +183,17 @@ def generate_pdf417_barcode(registros):
                 Cantidad: {row.Cantidad} <br/>
                 """
 
-        parrafo2 = Paragraph(texto2, style2)
+        texto3 = f"""
+                <b>Picking: {row.Picking}</b> <br/> 
+                Grupo: {row.Grupo} <br/>
+                """
+
+
+        if tipo_producto == "HERRAMIENTAS":
+            parrafo2 = Paragraph(texto3, style2)
+        else:
+            parrafo2 = Paragraph(texto2, style2)
+
 
         w, h = parrafo2.wrap(46 * mm, 21 * mm)
 

@@ -25,8 +25,56 @@ def get_pickingReservado_etiquetaPDF(numero_orden, tipo_producto):
         conn = get_connection()
         cursor = conn.cursor()
 
-        query = """
-                    Select Distinct t5."DocEntry", t5."DocNum" as "OrdenVenta", t5."NumAtCard" as "OrdenCompra" 
+        if tipo_producto=="HERRAMIENTAS":
+
+            query = """
+                Select Distinct t5."DocEntry", t5."DocNum" as "OrdenVenta", t5."NumAtCard" as "OrdenCompra" 
+                    , TO_VARCHAR(TO_DATE(t5."DocDate"), 'DD-MM-YYYY') as "DocDate"
+                    , t5."CardCode", substring(t7."CardFName",1,25) as "Cliente", t9."StreetS" as "Direccion"
+                    , case when t9."CityS" = t9."CountyS" then t9."CityS" else (t9."CityS" ||'-'|| t9."CountyS") end as "Destino"
+                    , (tp."ACC" ||  tp."RPT" ||  tp."HE") as "Grupo"
+                    , '' AS "ItemSol", 0 as "Quantity"
+					, t1."OrderEntry", t1."PickStatus"
+                    , case t1."PickStatus" 
+                    when 'R' then 'Liberado para Picking'
+                    when 'Y' then 'Pickeado'
+                    when 'P' then 'Parcialmente Pickeado'
+                    when 'D' then 'Parcialmente Entregado'
+                    when 'C' then 'Cerrado'
+                    else 'Liberado para Picking' 
+                    end "EstatusPicking"
+                    , t2."AbsEntry" as "Picking", TO_VARCHAR(TO_DATE(t2."PickDate"), 'DD-MM-YYYY')  as "FechaPicking"
+                    , t4."ItmsGrpNam" as "TipoProducto"
+                    , t2."Name" as "Responsable"
+                    , '' as "ItemPick", '' as "Descripcion"
+                    , '' as "Ubicacion", 0 as "Reserva", 0 as "Pickeado" 
+                    , 0 as "Cantidad" 
+                    , case 
+                    when t0."PickQtty" > 0 and t0."PickQtty" <= t6."Quantity" then 'Pickeado'
+                    when t0."RelQtty" > 0 and t0."PickQtty" = 0 then 'No Pickeado'
+                    when t0."PickQtty" > t6."Quantity" then 'Error Pickeo'
+                    else '' end "Pickeo" 
+                    From "CLPRDMAKITA"."PKL2" T0 
+                    LEFT JOIN "CLPRDMAKITA"."OPKL" T2 on t2."AbsEntry" = t0."AbsEntry" 
+                    LEFT JOIN "CLPRDMAKITA"."PKL1" T1 on T1."AbsEntry" = t0."AbsEntry" and t1."PickEntry" = t0."PickEntry" 
+                    LEFT JOIN "CLPRDMAKITA"."OITM" T3 on t3."ItemCode" = t0."ItemCode" 
+                    LEFT JOIN "CLPRDMAKITA"."OITB" T4 on t4."ItmsGrpCod" = t3."ItmsGrpCod" 
+                    LEFT JOIN "CLPRDMAKITA"."ORDR" T5 on t5."DocEntry" = t1."OrderEntry"  
+                    LEFT JOIN "CLPRDMAKITA"."RDR1" T6 on t6."DocEntry" = t5."DocEntry" and t6."ItemCode" = t0."ItemCode" 
+                    LEFT JOIN "CLPRDMAKITA"."OCRD" T7 on t7."CardCode" = t5."CardCode" 
+                    LEFT JOIN "CLPRDMAKITA"."OBIN" T8 on T8."AbsEntry" = t0."BinAbs" 
+                    LEFT JOIN "CLPRDMAKITA"."RDR12" T9 on t9."DocEntry" = t5."DocEntry" 
+                    LEFT JOIN "CLPRDMAKITA"."MCL_vTipoProductoOV" TP on tp."DocEntry" = t5."DocEntry" 
+                    Where t2."AbsEntry" = ? and t4."ItmsGrpNam" = ? 
+                    Order by 2
+
+                """
+
+        else:
+
+            query = """
+                    Select distinct 
+                    t5."DocEntry", t5."DocNum" as "OrdenVenta", t5."NumAtCard" as "OrdenCompra" 
                     , TO_VARCHAR(TO_DATE(t5."DocDate"), 'DD-MM-YYYY') as "DocDate"
                     , t5."CardCode", substring(t7."CardFName",1,25) as "Cliente", t9."StreetS" as "Direccion"
                     , case when t9."CityS" = t9."CountyS" then t9."CityS" else (t9."CityS" ||'-'|| t9."CountyS") end as "Destino"
@@ -99,6 +147,7 @@ def generate_pdf417_barcode(registros):
     c = canvas.Canvas(buffer, pagesize=(ancho_etiqueta, alto_etiqueta))
     c.setTitle("Etiquetas Picking")
 
+    tipo_producto=""
 
     for row in registros:
 
@@ -120,8 +169,12 @@ def generate_pdf417_barcode(registros):
 
                 )
 
+        tipo_producto = (f"{row.TipoProducto}")
 
-        barcode_data = (f"{row.ItemLiberado}")
+        if tipo_producto == "HERRAMIENTAS":
+            barcode_data = (f"{row.OrdenVenta}")
+        else:
+            barcode_data = (f"{row.ItemLiberado}")
 
         texto = f"""
                 {row.Cliente}<br/> 
@@ -179,8 +232,19 @@ def generate_pdf417_barcode(registros):
                 <b>{row.ItemLiberado}</b><br/>
                 Cantidad: {row.Cantidad} <br/>
                 """
+    
+        texto3 = f"""
+                <b>Picking: {row.Picking}</b> <br/> 
+                Grupo: {row.Grupo} <br/>
+                """
 
-        parrafo2 = Paragraph(texto2, style2)
+            
+
+        if tipo_producto == "HERRAMIENTAS":
+            parrafo2 = Paragraph(texto3, style2)
+        else:
+            parrafo2 = Paragraph(texto2, style2)
+            
 
         w, h = parrafo2.wrap(46 * mm, 21 * mm)
 
