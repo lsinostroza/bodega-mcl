@@ -16,4 +16,5 @@ pyjwt
 Werkzeug
 pdf417gen
 reportlab
-python-barcode pillow
+python-barcode
+pillow
