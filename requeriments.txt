@@ -1,11 +1,19 @@
-flask
-cors
+Flask
+Flask-Cors
+Flask-SQLAlchemy
+Flask-APScheduler
+SQLAlchemy
+APScheduler
 hdbcli
 pyodbc
 pandas
 openpyxl
 python-dotenv
+requests
 waitress
+jsonify
+pyjwt
+Werkzeug
 pdf417gen
 reportlab
 python-barcode pillow
