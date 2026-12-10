@@ -4,8 +4,6 @@ from models.solicitudTraslado_model import SolicitudTraslado
 # (Este es tu método actual que trae la Entrega)
 
 def get_solicitudes():
-    """ Método para obtener las Solicitudes de Traslado """
-    
     try:
         conn = get_connection()
         cursor = conn.cursor()

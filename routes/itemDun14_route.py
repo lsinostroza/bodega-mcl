@@ -1,5 +1,6 @@
 from flask import Blueprint, request, send_file, jsonify
-from services.itemDun14_service import get_itemDun14
+from services.itemDun14_service import get_itemDun14, generar_etiqueta_dun14
+#from utils.exportar import exportar_entregas_excel
 
 itemDun14_bp = Blueprint("itemDun14_bp", __name__)
 

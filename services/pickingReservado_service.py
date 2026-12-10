@@ -129,7 +129,6 @@ def get_pickingReservado_tipoproducto(numero_orden, tipo_producto):
         for row in rows:
             pickingReservado = PickingReservado(*row)
             pickingReservado_list.append(pickingReservado.to_dict())
-            
         return pickingReservado_list
 
     except Exception as e:

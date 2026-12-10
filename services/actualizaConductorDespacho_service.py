@@ -13,7 +13,7 @@ def actualiza_conductor_despacho(conductor, patente, destino, zonareparto):
         #debe actualziar siempre que exista un cambio o venga algun parametro nuevo, si los campos vienen nulos se debe mantener el valor que ya esta en la base de datos, por lo tanto se debe hacer un update solo si vienen parametros, si no vienen parametros no se hace update y se mantiene el valor que ya esta en la base de datos
         query = """UPDATE sap.dbo.ConductorEntregas 
                     SET patente = COALESCE(?, patente) , destino = COALESCE(?, destino) , zonareparto = COALESCE(?, zonareparto) 
-                    WHERE Runconductor = ?
+                    WHERE Runconductor = ? 
                 """
 
         cursor.execute(query, (patente, destino, zonareparto, conductor))

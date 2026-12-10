@@ -9,7 +9,7 @@ def listar_dun14(picking, tipo_prod):
         # entidad = request.args.get('id', '').strip()
         # items = request.args.get('item', '').strip()
 
-        if not picking or tipo_prod is None :
+        if not picking or tipo_prod is None:
             return jsonify({"error": "Faltan parámetros 'picking'"}), 400
 
         # 'pdf_buffer' ahora contiene directamente el objeto BytesIO devuelto por el servicio

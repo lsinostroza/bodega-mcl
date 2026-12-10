@@ -6,7 +6,7 @@ def get_patente_despacho():
         conn = get_connectionSQL()
         cursor = conn.cursor()
 
-        query = """ Select Id, Patente from sap.dbo.PatenteTransporte order by 1 """
+        query = """ Select Id, Patente from patentetransporte """
 
         cursor.execute(query)
         rows = cursor.fetchall()
@@ -16,6 +16,9 @@ def get_patente_despacho():
             patente_despacho = PatenteDespachoModel(*row)
             patentes_despacho.append(patente_despacho.to_dict())
 
+        cursor.close()
+        conn.close()
+
         if not patentes_despacho:
             return None
         else:
@@ -23,10 +26,4 @@ def get_patente_despacho():
 
     except Exception as e:
         raise Exception(f"Error al obtener las patentes de despacho: {str(e)}")
-
-    finally:
-        if cursor:
-            cursor.close()
-        if conn:
-            conn.close()
-                
+    

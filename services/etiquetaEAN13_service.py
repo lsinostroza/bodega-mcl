@@ -135,33 +135,42 @@ def generate_ean13_barcode(registros, debug=False):
             codigo = "0".join(barcode_data)
         elif largo <= 11:
             codigo = "999999999999"  # Ajustado a 12/13 caracteres para evitar crash de ReportLab
-        elif largo == 13:
+        elif largo==13:
             codigo = barcode_data
 
         logger.info(f"Largo EAN: {largo} | EAN procesado: {codigo}")
 
-        # --- REEMPLAZO CON createBarcodeDrawing ---
-        # Esta función crea automáticamente el objeto Drawing con el código de barras adentro
-        barcode_drawing = createBarcodeDrawing(
-            'EAN13',
-            value=codigo,
-            barHeight=22 * mm,   # Alto de las barras verticales
-            barWidth=0.40 * mm,  # Ancho de las barras
-            humanReadable=True,  # Muestra el texto inferior numérico
-            fontSize=10
-        )
+        d = Drawing(ANCHO_ETIQUETA, Z2_ALTO)
+
+      
+        # 2. Crear el código de barras EAN13 como un "Drawing" de ReportLab
+        # Nota: EAN-13 requiere exactamente 12 o 13 dígitos numéricos.
+        # Si pasas 12, ReportLab calculará el dígito de control automáticamente.
+        barcode = createBarcodeDrawing('EAN13', value=codigo, width=150, height=80)
+        
+        # 3. Dibujar el código de barras en coordenadas específicas (x, y)
+        # Las coordenadas empiezan desde la esquina inferior izquierda (0,0)
+        # barcode.drawOn(c, 100, 600)
+        
+        # Añadir un texto decorativo opcional
+        # c.drawString(100, 690, "Código de Barras de Producto (EAN-13):")
+
+        # barcode = eanbc.Ean13BarcodeWidget(
+        #     value=codigo,
+        #     barHeight=22 * mm,   # Alto de las barras verticales
+        #     barWidth=0.40 * mm,  # Ancho de las barras (se adapta bien a ~38mm)
+        #     humanReadable=True,
+        #     fontSize=10
+        # )
 
         # Centrar horizontalmente el código de barras en la Zona 2
-        # Nota: getBounds() opera directamente sobre el objeto devuelto por createBarcodeDrawing
-        bounds = barcode_drawing.getBounds()
+        bounds = barcode.getBounds()
         ancho_bc = bounds[2] - bounds[0]
         bc_x = (ANCHO_ETIQUETA - ancho_bc) / 2
 
-        # Dibujar directamente en el canvas original 'c' sin contenedores extra
-        # Mantenemos exactamente tu misma fórmula matemática de posicionamiento
-        barcode_drawing.drawOn(c, bc_x, Z2_Y + (Z2_ALTO - 22 * mm) / 2)
-        
-        
+        d.add(barcode)
+        d.drawOn(c, bc_x, Z2_Y + (Z2_ALTO - 22 * mm) / 2)
+
         # ---------------------------------------------------------
         # ZONA 3: Descripción (Inferior)
         # ---------------------------------------------------------

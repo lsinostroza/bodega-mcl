@@ -13,7 +13,7 @@ def get_ordenes():
                     when T0."U_TipoVta"='2' then 'Local' when T0."U_TipoVta"='3' then 'A Pedido' 
                     when T0."U_TipoVta"='4' then 'Arriendo' when T0."U_TipoVta"='5' then 'Internet' 
                     else 'No Aplica' end as "TipoVenta"
-                From "CLPRDMAKITA"."ORDR" T0 WHERE T0."DocDate">= ADD_DAYS(current_date, -10) 
+                From "CLPRDMAKITA"."ORDR" T0 WHERE T0."DocDate">= ADD_DAYS(current_date, -15) 
                 Order by 1 desc """
 
         cursor.execute(query)

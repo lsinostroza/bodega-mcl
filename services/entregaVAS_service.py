@@ -14,7 +14,7 @@ def get_entregaVAS():
                     , "TipoDocumento", "TipoVenta" as "TipoVenta", "DocEntry", "NumEntrega", "CANCELED"
                     , "FechaEntrega", "VAS", "FolioPref", "FolioNum" 
                     from "CLPRDMAKITA"."MCL_vEntregaVas" 
-                    Where "Fecha" between  ADD_DAYS(NEXT_DAY(LAST_DAY(current_date)), -40) and current_date 
+                    Where "Fecha" between ADD_DAYS(NEXT_DAY(LAST_DAY(current_date)), -60) and current_date 
                     and "VAS" = 'Y' and "FolioPref"='' and "FolioNum"='' and "U_GeneraDTE" ='' 
                     Union All 
                     Select Distinct UPPER(REPLACE(T4."USER_CODE",'mkt','')) AS "Creador"
@@ -32,7 +32,7 @@ def get_entregaVAS():
                     LEFT JOIN "CLPRDMAKITA"."OSLP" T3 ON T3."SlpCode" = T0."SlpCode" 
                     LEFT JOIN "CLPRDMAKITA"."OUSR" T4 ON T4."USERID" = T0."UserSign2" 
                     Where T0."CANCELED"='N' and T0."DocStatus" in ('O','C') 
-                    and T0."DocDate" between ADD_DAYS(NEXT_DAY(LAST_DAY(current_date)), -15)  and current_date 
+                    and T0."DocDate" between ADD_DAYS(NEXT_DAY(LAST_DAY(current_date)), -15) and current_date 
                     and T0."U_GeneraDTE" is null 
                     and substring(T0."CardCode",1,1)<>'P' and T0."FolioPref" is null and T0."FolioNum" is null
                     and T0."ToWhsCode" not in ('GAT01','BOD01','BOD04','MKT01','MKT02', 'LOG01','LOG02','LOG03','LOG04','COM01','COM02')
