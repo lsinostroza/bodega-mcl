@@ -1,3 +1,5 @@
+import threading
+
 from flask import Flask, jsonify, g, request
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -58,15 +60,68 @@ from routes.finalizarLPN_route import finalizarLPN_bp
 
 load_dotenv()
 
+logger = configurar_logger()
+api_name = os.getenv("API_NAME", "API Ventas MCL")
+
 def create_app():
     app = Flask(__name__)
-    logger = configurar_logger()
 
     # Trust one proxy in front of us (adjust x_* if you chain more proxies)
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_port=1)
 
     # CORS: adjust origins for producción
     CORS(app, resources={r"/api/*": {"origins": "*"}})
+
+    @app.before_request
+    def log_remote_ip():
+        ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+        logger.info(f"{api_name} Request from IP: {ip} to {request.path}")
+
+    @app.get('/health')
+    def health():
+        return jsonify(status='ok')
+
+    def graceful_close_server():
+        """Cerrar Waitress sin duplicar la lógica interna de shutdown."""
+        server = app.config.get('waitress_server')
+        if server:
+            try:
+                logger.info("Cerrando servidor Waitress (close sockets)...")
+                server.close()  # dejar de aceptar nuevas conexiones
+                # Importante: NO llamar server.wait(); waitress.run coordina el shutdown
+            except Exception as e:
+                logger.error(f"Error al cerrar servidor: {e}")
+
+    @app.post('/admin/shutdown')
+    def admin_shutdown():
+        token = request.headers.get('X-Admin-Token')
+        expected = os.getenv('ADMIN_TOKEN')
+        if expected and token != expected:
+            return jsonify(error='Unauthorized'), 401
+        # Programar cierre para después de responder
+        def _shutdown():
+            # pequeña espera para permitir que la respuesta salga
+            time.sleep(0.2)
+            graceful_close_server()
+        threading.Thread(target=_shutdown, daemon=True).start()
+        return jsonify(message='Shutdown scheduled'), 202
+
+    def restart_process():
+        """Cerrar sockets y re-ejecutar el proceso."""
+        graceful_close_server()
+        python = sys.executable
+        args = [python] + sys.argv
+        logger.info("Reiniciando proceso...")
+        os.execv(python, args)
+
+    @app.post('/admin/restart')
+    def admin_restart():
+        token = request.headers.get('X-Admin-Token')
+        expected = os.getenv('ADMIN_TOKEN')
+        if expected and token != expected:
+            return jsonify(error='Unauthorized'), 401
+        threading.Thread(target=restart_process, daemon=True).start()
+        return jsonify(message='Restart scheduled'), 202
 
     # Registrar blueprints
     app.register_blueprint(invoice_bp, url_prefix="/api")
@@ -162,11 +217,11 @@ def create_app():
 
     return app
 
+app = create_app()
 
 if __name__ == '__main__':
     debug = os.getenv('APP_DEBUG', 'False') == 'True'
     port = int(os.getenv('APP_PORT', 5000))
-    #host = os.getenv('IP_SERVER') or '127.0.0.1'
-    host = 'localhost' or '127.0.0.1'
-    app = create_app()
+    host = os.getenv('IP_SERVER') or '0.0.0.0'
+
     app.run(host=host, debug=debug, port=port)
