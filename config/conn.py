@@ -2,6 +2,8 @@ from dotenv import load_dotenv
 import os
 from hdbcli import dbapi
 
+load_dotenv()
+
 def get_connection():
     return dbapi.connect(
         address = os.getenv('HANA_SERVER'), 
