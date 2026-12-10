@@ -61,7 +61,7 @@ from routes.finalizarLPN_route import finalizarLPN_bp
 load_dotenv()
 
 logger = configurar_logger()
-api_name = os.getenv("API_NAME", "API Ventas MCL")
+api_name = os.getenv("API_NAME", "API Bodega MCL")
 
 def create_app():
     app = Flask(__name__)
