@@ -220,8 +220,10 @@ def create_app():
 app = create_app()
 
 if __name__ == '__main__':
-    debug = os.getenv('APP_DEBUG', 'False') == 'True'
+    debug = os.getenv('APP_DEBUG', 'False').lower() in ('true', '1', 't')
     port = int(os.getenv('APP_PORT', 5000))
-    host = os.getenv('IP_SERVER') or '0.0.0.0'
+    host = os.getenv('IP_SERVER') #'localhost'
 
     app.run(host=host, debug=debug, port=port)
+
+

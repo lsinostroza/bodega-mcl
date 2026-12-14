@@ -1,6 +1,7 @@
 from flask import Blueprint, Response, abort, jsonify
 from utils.logger import logging
-from services.imagenProducto_service import get_imagenProducto_batch
+#from services.imagenProducto_service import get_imagenProducto_batch
+from services.logisticaDimension_service import get_imagenProducto_batch
 
 imagenproducto_bp = Blueprint("imagenproducto_bp", __name__)
 
