@@ -13,25 +13,25 @@ def actualizar_dimension_producto():
 
     try:
         data = request.get_json()
-        item_code = data.get('ItemCode')
-        tipo_embalaje = data.get('TipoEmbalaje')
-        master_carton = data.get('MasterCarton')
-        largo_mc = data.get('LargoMC')
-        ancho_mc = data.get('AnchoMC')
-        alto_mc = data.get('AltoMC')
+        item_code = data.get('ItemCode').strip() if data.get('ItemCode') else None
+        tipo_embalaje = data.get('TipoEmbalaje').strip() if data.get('TipoEmbalaje') else None
+        master_carton = data.get('MasterCarton').strip() if data.get('MasterCarton') else None
+        largo_mc = data.get('LargoMC').strip() if data.get('LargoMC') else None
+        ancho_mc = data.get('AnchoMC').strip() if data.get('AnchoMC') else None
+        alto_mc = data.get('AltoMC').strip() if data.get('AltoMC') else None
         #mcxunidad = data.get('MCxUnidad')
-        largo_uncm = data.get('LargoUNCM')
-        ancho_uncm = data.get('AnchoUNCM')
-        alto_uncm = data.get('AltoUNCM')
-        peso_cajaunkg = data.get('PesoCajaUNKg')
-        tipo_embalaje_un = data.get('TipoEmbalajeUN')
-        peso_caja_master = data.get('PesoCajaMaster')
-        peso_inner_pack = data.get('PesoInnerPack')
-        peso_manual = data.get('PesoManual')
-        peso_cubre_maletin = data.get('PesoCubreMaletin')
-        codigo_barra = data.get('CodigoBarra')
-        unidadxpallet = data.get('UnidadxPallet')
-        voltaje = data.get('Voltaje')
+        largo_uncm = data.get('LargoUNCM').strip() if data.get('LargoUNCM') else None
+        ancho_uncm = data.get('AnchoUNCM').strip() if data.get('AnchoUNCM') else None
+        alto_uncm = data.get('AltoUNCM').strip() if data.get('AltoUNCM') else None
+        peso_cajaunkg = data.get('PesoCajaUNKg').strip() if data.get('PesoCajaUNKg') else None
+        tipo_embalaje_un = data.get('TipoEmbalajeUN').strip() if data.get('TipoEmbalajeUN') else None
+        peso_caja_master = data.get('PesoCajaMaster').strip() if data.get('PesoCajaMaster') else None
+        peso_inner_pack = data.get('PesoInnerPack').strip() if data.get('PesoInnerPack') else None
+        peso_manual = data.get('PesoManual').strip() if data.get('PesoManual') else None
+        peso_cubre_maletin = data.get('PesoCubreMaletin').strip() if data.get('PesoCubreMaletin') else None
+        codigo_barra = data.get('CodigoBarra').strip() if data.get('CodigoBarra') else None
+        unidadxpallet = data.get('UnidadxPallet').strip() if data.get('UnidadxPallet') else None
+        voltaje = data.get('Voltaje').strip() if data.get('Voltaje') else None
         # codigo_fabrica = data.get('CodigoFabrica')
 
         # if not itemcode or not imagen_bin or not tipo:

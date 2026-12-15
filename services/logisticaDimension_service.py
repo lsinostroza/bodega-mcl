@@ -194,13 +194,13 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
                 AnchoUNCM), AltoUNCM = coalesce(?, AltoUNCM), PesoCajaUNKg = coalesce(?, PesoCajaUNKg), 
                 TipoEmbalajeUN = coalesce(?, TipoEmbalajeUN), PesoCajaMaster = coalesce(?, PesoCajaMaster), 
                 PesoInnerPack = coalesce(?, PesoInnerPack), PesoManual = coalesce(?, PesoManual), 
-                PesoCubreMaletin = coalesce(?, PesoCubreMaletin),  
+                PesoCubreMaletin = coalesce(?, PesoCubreMaletin), CodigoBarra = coalesce(?, CodigoBarra), 
                 UnidadxPallet = coalesce(?, UnidadxPallet), Voltaje = coalesce(?, Voltaje) 
                 WHERE ItemCode = ? 
             """
             logger.info(f"datos recibidos: {item_code}, {tipo_embalaje}, {master_carton}, {largo_mc}, {ancho_mc}, {alto_mc}, {largo_uncm}, {ancho_uncm}, {alto_uncm}, {peso_cajaunkg}, {tipo_embalaje_un}, {peso_caja_master}, {peso_inner_pack}, {peso_manual}, {peso_cubre_maletin}, {codigo_barra}, {unidadxpallet}, {voltaje}")
 
-            cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, unidadxpallet, voltaje, item_code))
+            cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, item_code))
             conn.commit()
 
         #logger con info del query y los parámetros
