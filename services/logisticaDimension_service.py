@@ -198,7 +198,7 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
                 UnidadxPallet = coalesce(?, UnidadxPallet), Voltaje = coalesce(?, Voltaje) 
                 WHERE ItemCode = ? 
             """
-            args = (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, item_code)
+            logger.info(f"datos recibidos: {item_code}, {tipo_embalaje}, {master_carton}, {largo_mc}, {ancho_mc}, {alto_mc}, {largo_uncm}, {ancho_uncm}, {alto_uncm}, {peso_cajaunkg}, {tipo_embalaje_un}, {peso_caja_master}, {peso_inner_pack}, {peso_manual}, {peso_cubre_maletin}, {codigo_barra}, {unidadxpallet}, {voltaje}")
 
             cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, item_code))
             conn.commit()

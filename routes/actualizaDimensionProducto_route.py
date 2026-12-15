@@ -38,8 +38,6 @@ def actualizar_dimension_producto():
         #     return jsonify({"error": "Faltan parámetros requeridos: itemcode, imagen_bin, tipo"}), 400
 
         resultado = actualiza_dimensiones_producto(item_code, tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje)
-        logger.info(f"Envio parametros: {item_code}, {tipo_embalaje}, {master_carton}, {largo_mc}, {ancho_mc}, {alto_mc}, {largo_uncm}, {ancho_uncm}, {alto_uncm}, {peso_cajaunkg}, {tipo_embalaje_un}, {peso_caja_master}, {peso_inner_pack}, {peso_manual}, {peso_cubre_maletin}, {codigo_barra}, {unidadxpallet}, {voltaje}")
-
 
         if resultado == "False":
             logger.error(f"Error al actualizar dimensiones del producto {item_code}")
