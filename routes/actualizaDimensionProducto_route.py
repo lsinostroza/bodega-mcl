@@ -9,7 +9,6 @@ actualiza_dimension_producto_bp = Blueprint('actualiza_dimension_producto', __na
 @actualiza_dimension_producto_bp.route('/actualizar-dimensiones', methods=['PATCH'])
 def actualizar_dimension_producto():
 
-    logger.info("Iniciando actualización de dimensiones del producto")
 
     try:
         data = request.get_json()

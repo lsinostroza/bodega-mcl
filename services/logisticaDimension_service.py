@@ -180,7 +180,7 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
         cursor.execute("SELECT COUNT(*) FROM SAP.dbo.LogisticaDimension WHERE ItemCode = ?", (item_code,))
         exists = cursor.fetchone()[0] > 0
 
-        logger.info(f"actualiza_dimensiones_producto: ItemCode={item_code}, exists={exists}")
+        logger.info(f"Existe ItemCode: {item_code}, exists={exists}")
 
         resp = False
         if exists:
@@ -198,15 +198,9 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
                 UnidadxPallet = coalesce(?, UnidadxPallet), Voltaje = coalesce(?, Voltaje) 
                 WHERE ItemCode = ? 
             """
-            logger.info(f"datos recibidos: {item_code}, {tipo_embalaje}, {master_carton}, {largo_mc}, {ancho_mc}, {alto_mc}, {largo_uncm}, {ancho_uncm}, {alto_uncm}, {peso_cajaunkg}, {tipo_embalaje_un}, {peso_caja_master}, {peso_inner_pack}, {peso_manual}, {peso_cubre_maletin}, {codigo_barra}, {unidadxpallet}, {voltaje}")
 
             cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, item_code))
             conn.commit()
-
-        #logger con info del query y los parámetros
-            logger.info(f"actualiza_dimensiones_producto: Query ejecutado: {query}")
-
-        logger.info(f"Dimensiones del producto {item_code} actualizadas correctamente")
 
         # else:
         #     # Inserta
@@ -216,12 +210,10 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
         #     )
 
         resp = True
-        # conn.commit()
-
         return f"{resp}"
 
     except Exception as e:
-        logging.error(f"Error actualiza_dimensiones_producto {item_code}: {e}")
+        logger.error(f"Error actualiza_dimensiones_producto {item_code}: {e}")
         raise
 
     finally:
