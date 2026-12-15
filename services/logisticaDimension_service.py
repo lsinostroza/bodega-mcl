@@ -196,6 +196,7 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
             """
 
             cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, foto, voltaje, codigo_fabrica, item_code))
+            conn.commit()
             
         # else:
         #     # Inserta
@@ -205,7 +206,7 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
         #     )
 
         resp = True
-        conn.commit()
+        # conn.commit()
 
         return f"{resp}"
 
