@@ -164,7 +164,7 @@ def get_imagenProducto_batch(itemcodes: list):
 
 
 
-def actualiza_dimensiones_producto(itemcode: str, imagen_bin: bytes, tipo: str):
+def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_carton:str, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un:str, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra:str, unidadxpallet, foto:str, voltaje:str, codigo_fabrica:str):
 
     conn = None
     cursor = None
@@ -174,26 +174,43 @@ def actualiza_dimensiones_producto(itemcode: str, imagen_bin: bytes, tipo: str):
         cursor = conn.cursor()
 
         # Verifica si ya existe el registro
-        cursor.execute("SELECT COUNT(*) FROM SAP.dbo.ImagenProductos WHERE Nombre = ?", (itemcode,))
+        cursor.execute("SELECT COUNT(*) FROM SAP.dbo.LogisticaDimension WHERE ItemCode = ?", (item_code,))
         exists = cursor.fetchone()[0] > 0
 
+        resp = False
         if exists:
             # Actualiza
-            cursor.execute(
-                "UPDATE SAP.dbo.ImagenProductos SET Imagen = ?, Tipo = ? WHERE Nombre = ?",
-                (imagen_bin, tipo, itemcode)
-            )
-        else:
-            # Inserta
-            cursor.execute(
-                "INSERT INTO SAP.dbo.ImagenProductos (Nombre, Imagen, Tipo) VALUES (?, ?, ?)",
-                (itemcode, imagen_bin, tipo)
-            )
 
+            query="""
+                UPDATE SAP.dbo.LogisticaDimension 
+                SET TipoEmbalaje = coalesce(?, TipoEmbalaje), MasterCarton = coalesce(?, MasterCarton), 
+                LargoMC = coalesce(?, LargoMC), AnchoMC = coalesce(?, AnchoMC), AltoMC = coalesce(?, AltoMC), 
+                MCxUnidad = coalesce(?, MCxUnidad), LargoUNCM = coalesce(?, LargoUNCM), AnchoUNCM = coalesce(?, 
+                AnchoUNCM), AltoUNCM = coalesce(?, AltoUNCM), PesoCajaUNKg = coalesce(?, PesoCajaUNKg), 
+                TipoEmbalajeUN = coalesce(?, TipoEmbalajeUN), PesoCajaMaster = coalesce(?, PesoCajaMaster), 
+                PesoInnerPack = coalesce(?, PesoInnerPack), PesoManual = coalesce(?, PesoManual), 
+                PesoCubreMaletin = coalesce(?, PesoCubreMaletin), CodigoBarra = coalesce(?, CodigoBarra), 
+                UnidadxPallet = coalesce(?, UnidadxPallet), Foto = coalesce(?, Foto), Voltaje = coalesce(?, 
+                Voltaje), CodigoFabrica = coalesce(?, CodigoFabrica) 
+                WHERE ItemCode = ? 
+            """
+
+            cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, foto, voltaje, codigo_fabrica, item_code))
+            
+        # else:
+        #     # Inserta
+        #     cursor.execute(
+        #         "INSERT INTO SAP.dbo.ImagenProductos (Nombre, Imagen, Tipo) VALUES (?, ?, ?)",
+        #         (itemcode, imagen_bin, tipo)
+        #     )
+
+        resp = True
         conn.commit()
 
+        return f"{resp}"
+
     except Exception as e:
-        logging.error(f"Error actualiza_dimensiones_producto {itemcode}: {e}")
+        logging.error(f"Error actualiza_dimensiones_producto {item_code}: {e}")
         raise
 
     finally:
