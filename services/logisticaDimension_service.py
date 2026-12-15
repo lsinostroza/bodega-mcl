@@ -194,7 +194,7 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
                 AnchoUNCM), AltoUNCM = coalesce(?, AltoUNCM), PesoCajaUNKg = coalesce(?, PesoCajaUNKg), 
                 TipoEmbalajeUN = coalesce(?, TipoEmbalajeUN), PesoCajaMaster = coalesce(?, PesoCajaMaster), 
                 PesoInnerPack = coalesce(?, PesoInnerPack), PesoManual = coalesce(?, PesoManual), 
-                PesoCubreMaletin = coalesce(?, PesoCubreMaletin), CodigoBarra = coalesce(?, CodigoBarra), 
+                PesoCubreMaletin = coalesce(?, PesoCubreMaletin), CodigoBarra = cast(coalesce(?, CodigoBarra) as varchar), 
                 UnidadxPallet = coalesce(?, UnidadxPallet), Voltaje = coalesce(?, Voltaje) 
                 WHERE ItemCode = ? 
             """
@@ -205,7 +205,6 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
 
         #logger con info del query y los parámetros
             logger.info(f"actualiza_dimensiones_producto: Query ejecutado: {query}")
-            logger.info(f"actualiza_dimensiones_producto: Parámetros: {args}")
 
         logger.info(f"Dimensiones del producto {item_code} actualizadas correctamente")
 
