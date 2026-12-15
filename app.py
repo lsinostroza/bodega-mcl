@@ -56,7 +56,7 @@ from routes.nuevoTransporte_route import nuevoTransporte_bp
 from routes.pickingReservadoTipoProducto_route import pickingReservadoTipo_bp
 from routes.etiquetaPickingLiberadoTipoProducto_route import etiquetaTipoProdPDF_bp
 from routes.finalizarLPN_route import finalizarLPN_bp
-
+from routes.actualizaDimensionProducto_route import actualiza_dimension_producto_bp
 
 load_dotenv()
 
@@ -172,7 +172,8 @@ def create_app():
     app.register_blueprint(pickingReservadoTipo_bp, url_prefix="/api")  # Registro del blueprint de pickingReservadoTipo
     app.register_blueprint(etiquetaTipoProdPDF_bp, url_prefix="/api") #etiquetas pickingliberado por tipoproducto
     app.register_blueprint(finalizarLPN_bp, url_prefix="/api")
-    
+    app.register_blueprint(actualiza_dimension_producto_bp, url_prefix="/api")  # Registro del blueprint de actualización de dimensiones de producto    
+
     
     # Métricas de tiempo por request
     @app.before_request

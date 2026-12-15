@@ -162,3 +162,48 @@ def get_imagenProducto_batch(itemcodes: list):
         except Exception:
             pass
 
+
+
+def actualiza_dimensiones_producto(itemcode: str, imagen_bin: bytes, tipo: str):
+
+    conn = None
+    cursor = None
+
+    try:
+        conn = get_connectionSQL()
+        cursor = conn.cursor()
+
+        # Verifica si ya existe el registro
+        cursor.execute("SELECT COUNT(*) FROM SAP.dbo.ImagenProductos WHERE Nombre = ?", (itemcode,))
+        exists = cursor.fetchone()[0] > 0
+
+        if exists:
+            # Actualiza
+            cursor.execute(
+                "UPDATE SAP.dbo.ImagenProductos SET Imagen = ?, Tipo = ? WHERE Nombre = ?",
+                (imagen_bin, tipo, itemcode)
+            )
+        else:
+            # Inserta
+            cursor.execute(
+                "INSERT INTO SAP.dbo.ImagenProductos (Nombre, Imagen, Tipo) VALUES (?, ?, ?)",
+                (itemcode, imagen_bin, tipo)
+            )
+
+        conn.commit()
+
+    except Exception as e:
+        logging.error(f"Error actualiza_dimensiones_producto {itemcode}: {e}")
+        raise
+
+    finally:
+        try:
+            if cursor:
+                cursor.close()
+        except Exception:
+            pass
+        try:
+            if conn:
+                conn.close()
+        except Exception:
+            pass
