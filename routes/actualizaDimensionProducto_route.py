@@ -25,14 +25,13 @@ def actualizar_dimension_producto():
         peso_cubre_maletin = data.get('PesoCubreMaletin')
         codigo_barra = data.get('CodigoBarra')
         unidadxpallet = data.get('UnidadxPallet')
-        foto = data.get('Foto')
         voltaje = data.get('Voltaje')
         codigo_fabrica = data.get('CodigoFabrica')
 
         # if not itemcode or not imagen_bin or not tipo:
         #     return jsonify({"error": "Faltan parámetros requeridos: itemcode, imagen_bin, tipo"}), 400
 
-        resultado = actualiza_dimensiones_producto(item_code, tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, foto, voltaje, codigo_fabrica)
+        resultado = actualiza_dimensiones_producto(item_code, tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, codigo_fabrica)
 
         if resultado == "False":
             return jsonify({"error": f"Error al actualizar dimensiones del producto {item_code}"}), 500
