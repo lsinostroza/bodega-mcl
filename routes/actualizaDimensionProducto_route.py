@@ -1,10 +1,16 @@
 from flask import Blueprint, request, jsonify
 from services.logisticaDimension_service import actualiza_dimensiones_producto
+from utils.logger import configurar_logger
+
+logger = configurar_logger(__name__)
 
 actualiza_dimension_producto_bp = Blueprint('actualiza_dimension_producto', __name__)
 
 @actualiza_dimension_producto_bp.route('/actualizar-dimensiones', methods=['PATCH'])
 def actualizar_dimension_producto():
+
+    logger.info("Iniciando actualización de dimensiones del producto")
+
     try:
         data = request.get_json()
         item_code = data.get('ItemCode')
@@ -34,12 +40,14 @@ def actualizar_dimension_producto():
         resultado = actualiza_dimensiones_producto(item_code, tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje)
 
         if resultado == "False":
+            logger.error(f"Error al actualizar dimensiones del producto {item_code}")
             return jsonify({"error": f"Error al actualizar dimensiones del producto {item_code}"}), 500
         else:
-            
+            logger.info(f"Dimensiones del producto {item_code} actualizadas correctamente")
             return jsonify({"message": f"Dimensiones del producto {item_code} actualizadas correctamente"}), 200
         
         
     except Exception as e:
+        logger.error(f"Error al actualizar dimensiones del producto {item_code}: {e}")
         return jsonify({"error": str(e)}), 500
 
