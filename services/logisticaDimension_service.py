@@ -201,11 +201,11 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
             args = (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, item_code)
 
             cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, item_code))
-        conn.commit()
+            conn.commit()
 
         #logger con info del query y los parámetros
-        logger.info(f"actualiza_dimensiones_producto: Query ejecutado: {query}")
-        logger.info(f"actualiza_dimensiones_producto: Parámetros: {args}")
+            logger.info(f"actualiza_dimensiones_producto: Query ejecutado: {query}")
+            logger.info(f"actualiza_dimensiones_producto: Parámetros: {args}")
 
         logger.info(f"Dimensiones del producto {item_code} actualizadas correctamente")
 
