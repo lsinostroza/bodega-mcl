@@ -164,7 +164,7 @@ def get_imagenProducto_batch(itemcodes: list):
 
 
 
-def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_carton:str, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un:str, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra:str, unidadxpallet, foto:str, voltaje:str, codigo_fabrica:str):
+def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_carton:str, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un:str, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra:str, unidadxpallet, voltaje:str, codigo_fabrica:str):
 
     conn = None
     cursor = None
@@ -190,12 +190,11 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
                 TipoEmbalajeUN = coalesce(?, TipoEmbalajeUN), PesoCajaMaster = coalesce(?, PesoCajaMaster), 
                 PesoInnerPack = coalesce(?, PesoInnerPack), PesoManual = coalesce(?, PesoManual), 
                 PesoCubreMaletin = coalesce(?, PesoCubreMaletin), CodigoBarra = coalesce(?, CodigoBarra), 
-                UnidadxPallet = coalesce(?, UnidadxPallet), Foto = coalesce(?, Foto), Voltaje = coalesce(?, 
-                Voltaje), CodigoFabrica = coalesce(?, CodigoFabrica) 
+                UnidadxPallet = coalesce(?, UnidadxPallet), Voltaje = coalesce(?, Voltaje), CodigoFabrica = coalesce(?, CodigoFabrica) 
                 WHERE ItemCode = ? 
             """
 
-            cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, foto, voltaje, codigo_fabrica, item_code))
+            cursor.execute(query, (tipo_embalaje, master_carton, largo_mc, ancho_mc, alto_mc, mcxunidad, largo_uncm, ancho_uncm, alto_uncm, peso_cajaunkg, tipo_embalaje_un, peso_caja_master, peso_inner_pack, peso_manual, peso_cubre_maletin, codigo_barra, unidadxpallet, voltaje, codigo_fabrica, item_code))
             conn.commit()
             
         # else:
