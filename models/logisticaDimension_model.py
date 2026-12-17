@@ -1,5 +1,5 @@
 class LogisticaDimensionModel:
-    def __init__(self, TipoProducto, TipoItem, ItemCode, ItemName, CategoriaProducto, MasterItem, TipoEmbalaje, MasterCarton, LargoMC, AnchoMC, AltoMC, MCxUnidad, LargoUNCM, AnchoUNCM, AltoUNCM, PesoCajaUNKg, TipoEmbalajeUN, PesoCajaMaster, PesoInnerPack, PesoManual, PesoCubreMaletin, CodigoBarra, UnidadxPallet, Foto, Voltaje, CodigoFabrica, Imagen=None, Tipo=None):
+    def __init__(self, TipoProducto, TipoItem, ItemCode, ItemName, CategoriaProducto, MasterItem, TipoEmbalaje, MasterCarton, LargoMC, AnchoMC, AltoMC, MCxUnidad, LargoUNCM, AnchoUNCM, AltoUNCM, PesoCajaUNKg, TipoEmbalajeUN, PesoCajaMaster, PesoInnerPack, PesoManual, PesoCubreMaletin, CodigoBarra, UnidadxPallet, Foto, Voltaje, CodigoFabrica, Imagen=None, Tipo=None, FechaRegistro=None):
         self.TipoProducto = TipoProducto
         self.TipoItem = TipoItem
         self.ItemCode = ItemCode
@@ -28,6 +28,7 @@ class LogisticaDimensionModel:
         self.CodigoFabrica = CodigoFabrica
         self.Imagen = Imagen
         self.Tipo = Tipo
+        self.FechaRegistro = FechaRegistro
 
     def to_dict(self):
         return {
@@ -58,7 +59,9 @@ class LogisticaDimensionModel:
             'Voltaje': self.Voltaje,
             'CodigoFabrica': self.CodigoFabrica,
             'Imagen': self.Imagen,
-            'Tipo': self.Tipo
+            'Tipo': self.Tipo,
+            'FechaRegistro': self.FechaRegistro
+
         }
 
     

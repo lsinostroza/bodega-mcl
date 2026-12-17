@@ -195,7 +195,8 @@ def actualiza_dimensiones_producto(item_code:str , tipo_embalaje:str, master_car
                 TipoEmbalajeUN = coalesce(?, TipoEmbalajeUN), PesoCajaMaster = coalesce(?, PesoCajaMaster), 
                 PesoInnerPack = coalesce(?, PesoInnerPack), PesoManual = coalesce(?, PesoManual), 
                 PesoCubreMaletin = coalesce(?, PesoCubreMaletin), CodigoBarra = coalesce(?, CodigoBarra), 
-                UnidadxPallet = coalesce(?, UnidadxPallet), Voltaje = coalesce(?, Voltaje) 
+                UnidadxPallet = coalesce(?, UnidadxPallet), Voltaje = coalesce(?, Voltaje),
+                FechaRegistro = GETDATE()  
                 WHERE ItemCode = ? 
             """
 
