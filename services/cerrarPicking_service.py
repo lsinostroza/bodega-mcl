@@ -202,7 +202,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     
     # --- NUEVAS MEDIDAS: 10cm x 5cm ---
     ancho_puntos = 10 * cm
-    alto_puntos = 3 * cm
+    alto_puntos = 5 * cm
     c = canvas.Canvas(buffer, pagesize=(ancho_puntos, alto_puntos))
 
     # Márgenes mínimos para aprovechar el espacio pequeño
