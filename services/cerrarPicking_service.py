@@ -246,30 +246,21 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
     from reportlab.platypus import Paragraph
 
-    texto = (
-        f"Cliente: {card_code} | {nom_clte[:35]}<br/>"
-        f"OC: {oc_clte}<br/>"
-        f"Direccion: {address}<br/>"
-        f"Comuna: {county}<br/>"
-        f"Ciudad: {city}"
-    )
+    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 2.5 * cm)
+    t.setFont("Helvetica", 9)
+    t.setLeading(12)  # interlineado en puntos
 
-    parrafo = Paragraph(texto, style1)
+    lineas = [
+        f"Cliente: {card_code} | {nom_clte[:35]}",
+        f"OC: {oc_clte}",
+        f"Direccion: {address}",
+        f"Comuna: {county}",
+        f"Ciudad: {city}",
+    ]
+    for linea in lineas:
+        t.textLine(linea)
 
-    # ancho_max = ancho_etiqueta - (2 * margen_x), alto_texto = parrafo.wrapOn(c, ancho_max, alto_puntos)
-    # parrafo.drawOn(c, margen_x + 0.1 * cm, alto_puntos - 2.5 * cm - (2 * margen_y))
-
-    texto = f"""
-                Cliente: {card_code} | {nom_clte[:35]}<br/>
-                OC: {oc_clte}<br/>
-                Direccion: {address}<br/>
-                Comuna: {county}<br/>
-                Ciudad: {city}<br/>
-                """
-
-    parrafo = Paragraph(texto, style1)
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo.drawOn(c, margen_x + 0.1*cm, alto_puntos - 2.5*cm))  # Ajusta la posición según sea necesario
-
+    c.drawText(t)
     
     # Datos Embalaje
     c.setFont("Helvetica-Bold", 9)
