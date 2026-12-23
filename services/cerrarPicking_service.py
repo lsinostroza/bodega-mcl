@@ -268,7 +268,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
                 """
 
     parrafo = Paragraph(texto, style1)
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo)
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo.drawOn(c, margen_x + 0.1*cm, alto_puntos - 2.5*cm))  # Ajusta la posición según sea necesario
 
     
     # Datos Embalaje
