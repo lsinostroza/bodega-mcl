@@ -187,11 +187,11 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     #Cliente
     c.setFont("Helvetica-Bold", 9) 
     c.drawString(margen_x + 0.1*cm, alto_puntos - 1.0*cm, f"Cliente: {card_code} | {nom_clte[:35]}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 1.2*cm, f"OC: {oc_clte}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 1.3*cm, f"OC: {oc_clte}")
 
 
     # Datos dirección del cliente
-    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 1.4 * cm)
+    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 1.6 * cm)
     t.setFont("Helvetica", 9)
     t.setLeading(9)  # interlineado en puntos
 
