@@ -112,13 +112,15 @@ def cerrar_picking(orden, embalaje, items):
         # 4) Generar etiqueta (PDF base64 simple). Puedes reemplazar por tu generador real.
         etiqueta_b64 = generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte)
 
-        return {
-            "status": "success",
-            "message": "Cierre ejecutado correctamente.",
-            "orden": orden,
-            "etiqueta_pdf_base64": etiqueta_b64
-            # o "etiqueta_url": f"http://tu-servidor/etiquetas/{orden}.pdf"
-        }
+        return etiqueta_b64  # Devuelve el PDF en base64 para que la ruta lo envíe como archivo
+
+        # return {
+        #     "status": "success",
+        #     "message": "Cierre ejecutado correctamente.",
+        #     "orden": orden,
+        #     "etiqueta_pdf_base64": etiqueta_b64
+        #     # o "etiqueta_url": f"http://tu-servidor/etiquetas/{orden}.pdf"
+        # }
 
     except Exception as e:
         if conn: conn.rollback()
