@@ -165,7 +165,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.setLineWidth(0.5) # Línea más delgada para tamaño pequeño
     
     # Celda Superior (Título y Orden) - 1.2 cm de alto
-    # c.rect(margen_x, alto_puntos - 2.0 * cm, ancho_util, 1.0 * cm) 
+    c.rect(margen_x, alto_puntos - 2.0 * cm, ancho_util, 1.0 * cm) 
     
     # # Celda Media (Datos Cliente) - 1.8 cm de alto
     # c.rect(margen_x, alto_puntos - 3.4 * cm, ancho_util, 1.8 * cm)
