@@ -119,14 +119,7 @@ def cerrar_picking(orden, embalaje, items):
 
         return etiqueta_b64  # Devuelve el PDF en base64 para que la ruta lo envíe como archivo
 
-        # return {
-        #     "status": "success",
-        #     "message": "Cierre ejecutado correctamente.",
-        #     "orden": orden,
-        #     "etiqueta_pdf_base64": etiqueta_b64
-        #     # o "etiqueta_url": f"http://tu-servidor/etiquetas/{orden}.pdf"
-        # }
-
+       
     except Exception as e:
         if conn: conn.rollback()
         return {"status": "error", "message": str(e)}
@@ -136,52 +129,6 @@ def cerrar_picking(orden, embalaje, items):
         finally:
             if conn: conn.close()
 
-
-#def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte):
-#    logger.info(f"Etiquetas OV: {orden} embalaje: {embalaje}")
-#
-#    from io import BytesIO
-#    import base64
-#    from reportlab.pdfgen import canvas
-#    from reportlab.lib.units import cm  # Importamos cm para facilitar la conversión
-#
-#    buffer = BytesIO()
-#    
-#    # --- AJUSTE DE TAMAÑO ---
-#    # Definimos el tamaño: 100cm de ancho por 50cm de alto
-#    ancho = 10 * cm
-#    alto = 5 * cm
-#    custom_size = (ancho, alto)
-#    
-#    c = canvas.Canvas(buffer, pagesize=custom_size)
-#    
-#    # Coordenadas iniciales (y empieza desde abajo hacia arriba)
-#    y = alto - 20  # Un margen desde el borde superior
-#    
-#    # Contenido del PDF
-#    c.setFont("Helvetica-Bold", 12)
-#    c.drawString(10, y, f"PEDIDO N° {orden}")
-#    y -= 28
-#
-#    c.setFont("Helvetica", 10)
-#    c.drawString(10, y, f"Cliente: {card_code} {nom_clte}")
-#    y -= 15
-#    c.drawString(10, y, f"OC: {oc_clte}")
-#    y -= 15
-#
-#    #info_embalaje = f"Embalaje: {embalaje.get('tipo')} Bultos: {embalaje.get('cantidad')} Peso Total (kg): {embalaje.get('peso')}"
-#    #c.drawString(40, y, info_embalaje)
-#    #y -= 18
-#
-#    c.drawString(10, y, f"Bultos: {embalaje.get('cantidad')}"); y -= 15
-#    c.drawString(10, y, f"Peso (kg): {embalaje.get('peso')}"); y -= 15
-#
-#    c.showPage()
-#    c.save()
-#    
-#    b64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
-#    buffer.close()
-#    return b64
 
 
 def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, address, county, city):
@@ -248,10 +195,10 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
     t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 1.5 * cm)
     t.setFont("Helvetica", 9)
-    t.setLeading(12)  # interlineado en puntos
+    t.setLeading(9)  # interlineado en puntos
 
     lineas = [
-        f"Cliente: {card_code} | {nom_clte[:35]}",
+        f"<b>Cliente: {card_code} | {nom_clte[:35]}</b>",
         f"OC: {oc_clte}",
         f"Direccion: {address}",
         f"Comuna: {county}",
