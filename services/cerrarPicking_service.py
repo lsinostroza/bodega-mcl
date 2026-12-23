@@ -179,10 +179,11 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     # --- 2. INSERTAR TEXTO (FUENTES AJUSTADAS) ---
     # Título Principal
     c.setFont("Helvetica-Bold", 9) 
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 0.5*cm, f"ORDEN DE VENTA: {orden}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 0.5*cm, f"MAKITA CHILE")
+    c.drawString(margen_x + 5.0*cm, alto_puntos - 0.5*cm, f"ORDEN DE VENTA: {orden}")
 
     # Datos Cliente
-    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 0.8 * cm)
+    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 1.0 * cm)
     t.setFont("Helvetica", 9)
     t.setLeading(9)  # interlineado en puntos
 
