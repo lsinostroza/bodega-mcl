@@ -165,7 +165,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.setLineWidth(0.8) # Línea más delgada para tamaño pequeño
     
     # Celda Superior (Título y Orden) - 1.2 cm de alto
-    c.rect(margen_x, alto_puntos - 1.5 * cm, ancho_util, 1.2 * cm) 
+    c.rect(margen_x, alto_puntos - 1.5 * cm, ancho_util, 0.1 * cm) 
     
     # Celda Media (Datos Cliente) - 1.8 cm de alto
     c.rect(margen_x, alto_puntos - 3.4 * cm, ancho_util, 1.8 * cm)
@@ -182,32 +182,26 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.drawString(margen_x + 0.1*cm, alto_puntos - 1*cm, f"ORDEN DE VENTA: {orden}")
 
     # Datos Cliente
-    style1 = ParagraphStyle(
-                        'Etiqueta',
-                        fontName='Helvetica',
-                        fontSize=9,
-                        leading=9,
-                        alignment=TA_LEFT
-    
-                    )
-
-    from reportlab.platypus import Paragraph
-
-    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 1.5 * cm)
+    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 2.5 * cm)
     t.setFont("Helvetica", 9)
     t.setLeading(9)  # interlineado en puntos
 
     lineas = [
-        f"<b>Cliente: {card_code} | {nom_clte[:35]}</b>",
+        f"Cliente: {card_code} | {nom_clte[:35]}",
         f"OC: {oc_clte}",
         f"Direccion: {address}",
         f"Comuna: {county}",
         f"Ciudad: {city}",
     ]
+
     for linea in lineas:
         t.textLine(linea)
 
     c.drawText(t)
+
+
+
+
     
     # Datos Embalaje
     c.setFont("Helvetica-Bold", 9)
