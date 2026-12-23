@@ -171,7 +171,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.rect(margen_x, alto_puntos - 2.5 * cm, ancho_util, 1.8 * cm) #2.5
     
     # # Celda Inferior Izquierda (Detalles Embalaje)
-    # c.rect(margen_x, margen_y, ancho_util * 0.65, 1.3 * cm)
+    c.rect(margen_x, margen_y, ancho_util * 0.65, 1.3 * cm)
     
     # # Celda Inferior Derecha (QR)
     # c.rect(margen_x + (ancho_util * 0.65), margen_y, ancho_util * 0.35, 1.3 * cm)
@@ -182,7 +182,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.drawString(margen_x + 0.1*cm, alto_puntos - 0.5*cm, f"ORDEN DE VENTA: {orden}")
 
     # Datos Cliente
-    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 1.5 * cm)
+    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 0.8 * cm)
     t.setFont("Helvetica", 9)
     t.setLeading(9)  # interlineado en puntos
 
