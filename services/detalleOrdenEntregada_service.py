@@ -9,8 +9,8 @@ def get_detalleOrdenEntregada(orden):
         cursor = conn.cursor()
 
         query = """
-                   Select Id, DocEntry,OrdenVenta,TipoProducto,ItemSolicitado,DescripcionSolicitado,QtySolicitado
-                    ,ItemPickeado,DescripcionPickeado,QtyPickeado,Local,Tienda,SKU,CantidadFinal,Embalaje,NumLPN,Despacho,EAN13 
+                   Select Id, DocEntry,OrdenVenta,TipoProducto,ItemSolicitado,substring(DescripcionSolicitado,1,25) as DescripcionSolicitado, QtySolicitado
+                    ,ItemPickeado, substring(DescripcionPickeado,1,25) as DescripcionPickeado,QtyPickeado,Local,Tienda,SKU,CantidadFinal,Embalaje,NumLPN,Despacho,EAN13 
                     from Sap.dbo.OrdenesEntregadas 
                     where OrdenVenta = ?  
                     and TipoProducto <> 'SERVICIOS'
