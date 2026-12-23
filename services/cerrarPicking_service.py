@@ -246,7 +246,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
     from reportlab.platypus import Paragraph
 
-    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 2.5 * cm)
+    t = c.beginText(margen_x + 0.1 * cm, alto_puntos - 1.5 * cm)
     t.setFont("Helvetica", 9)
     t.setLeading(12)  # interlineado en puntos
 
