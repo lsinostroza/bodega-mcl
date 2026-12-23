@@ -196,6 +196,9 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     from pdf417gen import encode, render_image
     from io import BytesIO
     from reportlab.pdfgen import canvas
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.enums import TA_LEFT
 
 
     buffer = BytesIO()
@@ -232,16 +235,37 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.drawString(margen_x + 0.1*cm, alto_puntos - 1*cm, f"ORDEN DE VENTA: {orden}")
 
     # Datos Cliente
-    c.setFont("Helvetica-Bold", 9)
-    c.drawString(margen_x + 0.2*cm, alto_puntos - 2*cm, f"Cliente: {card_code} | {nom_clte[:35]}") # Truncado por espacio
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 3.0*cm, f"O.C.: {oc_clte}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 4.0*cm, f"Direccion: {address}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 5.0*cm, f"Comuna: {county}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 6.0*cm, f"Ciudad: {city}")
+    # c.setFont("Helvetica-Bold", 9)
+    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Cliente: {card_code} | {nom_clte[:35]}") #salto a la siguiente línea
+    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"O.C.: {oc_clte}")
+    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Direccion: {address}")
+    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Comuna: {county}")
+    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Ciudad: {city}")
 
+    style1 = ParagraphStyle(
+                        'Etiqueta',
+                        fontName='Helvetica',
+                        fontSize=9,
+                        leading=9,
+                        alignment=TA_LEFT
+    
+                    )
+
+    texto = f"""
+                Cliente: {card_code} | {nom_clte[:35]}<br/> 
+                OC: {oc_clte}<br/>
+                Direccion: {address}<br/>
+                Comuna: {county}<br/>
+                Ciudad: {city}<br/>
+                """
+
+    parrafo = Paragraph(texto, style1)
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo.getPlainText())
+
+    
     # Datos Embalaje
     c.setFont("Helvetica-Bold", 9)
-    c.drawString(margen_x + 0.1*cm, 1.2 * cm, f"Embalaje: {embalaje.get('tipo')}")
+    c.drawString(margen_x + 0.1*cm, 1.2 * cm, f"Embalaje: {embalaje.get('tipo').upper()}")
     c.drawString(margen_x + 0.1*cm, 0.8 * cm, f"Bultos: {embalaje.get('cantidad')}")
     c.drawString(margen_x + 0.1*cm, 0.4 * cm, f"Peso: {embalaje.get('peso')} KG")
 
