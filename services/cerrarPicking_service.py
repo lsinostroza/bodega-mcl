@@ -165,16 +165,16 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.setLineWidth(0.5) # Línea más delgada para tamaño pequeño
     
     # Celda Superior (Título y Orden) - 1.2 cm de alto
-    c.rect(margen_x, alto_puntos - 2.0 * cm, ancho_util, 1.0 * cm) 
+    # c.rect(margen_x, alto_puntos - 2.0 * cm, ancho_util, 1.0 * cm) 
     
-    # Celda Media (Datos Cliente) - 1.8 cm de alto
-    c.rect(margen_x, alto_puntos - 3.4 * cm, ancho_util, 1.8 * cm)
+    # # Celda Media (Datos Cliente) - 1.8 cm de alto
+    # c.rect(margen_x, alto_puntos - 3.4 * cm, ancho_util, 1.8 * cm)
     
-    # Celda Inferior Izquierda (Detalles Embalaje)
-    c.rect(margen_x, margen_y, ancho_util * 0.65, 1.3 * cm)
+    # # Celda Inferior Izquierda (Detalles Embalaje)
+    # c.rect(margen_x, margen_y, ancho_util * 0.65, 1.3 * cm)
     
-    # Celda Inferior Derecha (QR)
-    c.rect(margen_x + (ancho_util * 0.65), margen_y, ancho_util * 0.35, 1.3 * cm)
+    # # Celda Inferior Derecha (QR)
+    # c.rect(margen_x + (ancho_util * 0.65), margen_y, ancho_util * 0.35, 1.3 * cm)
 
     # --- 2. INSERTAR TEXTO (FUENTES AJUSTADAS) ---
     # Título Principal
@@ -201,8 +201,6 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
 
 
-
-    
     # Datos Embalaje
     c.setFont("Helvetica-Bold", 9)
     c.drawString(margen_x + 0.1*cm, 1.2 * cm, f"Embalaje: {embalaje.get('tipo').upper()}")
