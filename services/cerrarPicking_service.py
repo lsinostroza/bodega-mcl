@@ -252,10 +252,10 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
                     )
 
     texto = f"""
-                Cliente: {card_code} | {nom_clte[:35]}<br/> 
-                OC: {oc_clte}<br/>
-                Direccion: {address}<br/>
-                Comuna: {county}<br/>
+                Cliente: {card_code} | {nom_clte[:35]}<br/>\n 
+                OC: {oc_clte}<br/>\n
+                Direccion: {address}<br/>\n
+                Comuna: {county}<br/>\n
                 Ciudad: {city}<br/>
                 """
 
