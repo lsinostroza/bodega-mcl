@@ -235,9 +235,9 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.setFont("Helvetica-Bold", 9)
     c.drawString(margen_x + 0.2*cm, alto_puntos - 2*cm, f"Cliente: {card_code} | {nom_clte[:35]}") # Truncado por espacio
     c.drawString(margen_x + 0.1*cm, alto_puntos - 3.0*cm, f"O.C.: {oc_clte}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 1.0*cm, f"Direccion: {address}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 1.0*cm, f"Comuna: {county}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 1.0*cm, f"Ciudad: {city}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 4.0*cm, f"Direccion: {address}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 5.0*cm, f"Comuna: {county}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 6.0*cm, f"Ciudad: {city}")
 
     # Datos Embalaje
     c.setFont("Helvetica-Bold", 9)
