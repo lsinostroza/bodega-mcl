@@ -202,7 +202,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     
     # --- NUEVAS MEDIDAS: 10cm x 5cm ---
     ancho_puntos = 10 * cm
-    alto_puntos = 5 * cm
+    alto_puntos = 3 * cm
     c = canvas.Canvas(buffer, pagesize=(ancho_puntos, alto_puntos))
 
     # Márgenes mínimos para aprovechar el espacio pequeño
@@ -229,21 +229,21 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     # --- 2. INSERTAR TEXTO (FUENTES AJUSTADAS) ---
     # Título Principal
     c.setFont("Helvetica-Bold", 9) 
-    c.drawString(margen_x + 0.2*cm, alto_puntos - 1*cm, f"ORDEN DE VENTA: {orden}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 1*cm, f"ORDEN DE VENTA: {orden}")
 
     # Datos Cliente
     c.setFont("Helvetica-Bold", 9)
     c.drawString(margen_x + 0.2*cm, alto_puntos - 2*cm, f"Cliente: {card_code} | {nom_clte[:35]}") # Truncado por espacio
-    c.drawString(margen_x + 0.2*cm, alto_puntos - 3.0*cm, f"O.C.: {oc_clte}")
-    c.drawString(margen_x + 0.2*cm, alto_puntos - 3.0*cm, f"Direccion: {address}")
-    c.drawString(margen_x + 0.2*cm, alto_puntos - 4.0*cm, f"Comuna: {county}")
-    c.drawString(margen_x + 0.2*cm, alto_puntos - 5.0*cm, f"Ciudad: {city}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 3.0*cm, f"O.C.: {oc_clte}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 3.0*cm, f"Direccion: {address}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 4.0*cm, f"Comuna: {county}")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 5.0*cm, f"Ciudad: {city}")
 
     # Datos Embalaje
     c.setFont("Helvetica-Bold", 9)
-    c.drawString(margen_x + 0.2*cm, 1.2 * cm, f"Embalaje: {embalaje.get('tipo')}")
-    c.drawString(margen_x + 0.2*cm, 0.8 * cm, f"Bultos: {embalaje.get('cantidad')}")
-    c.drawString(margen_x + 0.2*cm, 0.4 * cm, f"Peso: {embalaje.get('peso')} KG")
+    c.drawString(margen_x + 0.1*cm, 1.2 * cm, f"Embalaje: {embalaje.get('tipo')}")
+    c.drawString(margen_x + 0.1*cm, 0.8 * cm, f"Bultos: {embalaje.get('cantidad')}")
+    c.drawString(margen_x + 0.1*cm, 0.4 * cm, f"Peso: {embalaje.get('peso')} KG")
 
     # --- 3. GENERAR CÓDIGO QR ---
     # El QR ahora debe ser pequeño (aprox 1.1 cm)
