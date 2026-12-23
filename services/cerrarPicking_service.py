@@ -188,6 +188,9 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte):
     from reportlab.graphics.barcode import qr
     from reportlab.graphics.shapes import Drawing 
     from reportlab.graphics import renderPDF
+    from pdf417gen import encode, render_image
+    from io import BytesIO
+    from reportlab.pdfgen import canvas
 
 
     buffer = BytesIO()
