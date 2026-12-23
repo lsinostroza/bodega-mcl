@@ -235,13 +235,6 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.drawString(margen_x + 0.1*cm, alto_puntos - 1*cm, f"ORDEN DE VENTA: {orden}")
 
     # Datos Cliente
-    # c.setFont("Helvetica-Bold", 9)
-    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Cliente: {card_code} | {nom_clte[:35]}") #salto a la siguiente línea
-    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"O.C.: {oc_clte}")
-    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Direccion: {address}")
-    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Comuna: {county}")
-    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2*cm, f"Ciudad: {city}")
-
     style1 = ParagraphStyle(
                         'Etiqueta',
                         fontName='Helvetica',
@@ -251,16 +244,31 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     
                     )
 
-    texto = f"""
-                Cliente: {card_code} | {nom_clte[:35]}<br/>\n 
-                OC: {oc_clte}<br/>\n
-                Direccion: {address}<br/>\n
-                Comuna: {county}<br/>\n
-                Ciudad: {city}<br/>
-                """
+    from reportlab.platypus import Paragraph
+
+    texto = (
+        f"Cliente: {card_code} | {nom_clte[:35]}<br/>"
+        f"OC: {oc_clte}<br/>"
+        f"Direccion: {address}<br/>"
+        f"Comuna: {county}<br/>"
+        f"Ciudad: {city}"
+    )
 
     parrafo = Paragraph(texto, style1)
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo.getPlainText())
+
+    ancho_max = ancho_etiqueta - (2 * margen_x), alto_texto = parrafo.wrapOn(c, ancho_max, alto_puntos)
+    parrafo.drawOn(c, margen_x + 0.1 * cm, alto_puntos - 2.5 * cm - alto_texto)
+
+    # texto = f"""
+    #             Cliente: {card_code} | {nom_clte[:35]}<br/>
+    #             OC: {oc_clte}<br/>
+    #             Direccion: {address}<br/>
+    #             Comuna: {county}<br/>
+    #             Ciudad: {city}<br/>
+    #             """
+
+    # parrafo = Paragraph(texto, style1)
+    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo.getPlainText())
 
     
     # Datos Embalaje
