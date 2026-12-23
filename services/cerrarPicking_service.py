@@ -256,19 +256,19 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
     parrafo = Paragraph(texto, style1)
 
-    #ancho_max = ancho_etiqueta - (2 * margen_x), alto_texto = parrafo.wrapOn(c, ancho_max, alto_puntos)
-    parrafo.drawOn(c, margen_x + 0.1 * cm, alto_puntos - 2.5 * cm - (2 * margen_y))
+    # ancho_max = ancho_etiqueta - (2 * margen_x), alto_texto = parrafo.wrapOn(c, ancho_max, alto_puntos)
+    # parrafo.drawOn(c, margen_x + 0.1 * cm, alto_puntos - 2.5 * cm - (2 * margen_y))
 
-    # texto = f"""
-    #             Cliente: {card_code} | {nom_clte[:35]}<br/>
-    #             OC: {oc_clte}<br/>
-    #             Direccion: {address}<br/>
-    #             Comuna: {county}<br/>
-    #             Ciudad: {city}<br/>
-    #             """
+    texto = f"""
+                Cliente: {card_code} | {nom_clte[:35]}<br/>
+                OC: {oc_clte}<br/>
+                Direccion: {address}<br/>
+                Comuna: {county}<br/>
+                Ciudad: {city}<br/>
+                """
 
-    # parrafo = Paragraph(texto, style1)
-    # c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo.getPlainText())
+    parrafo = Paragraph(texto, style1)
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5*cm, parrafo)
 
     
     # Datos Embalaje
