@@ -26,15 +26,17 @@ def cerrar_picking(orden, embalaje, items):
             return {"status": "error", "message": "No hay items para validar."}
 
         q = f"""
-            SELECT CardCode, substring(CardFName,1,25) as "CardFName", cast(NumAtCard as varchar) as "NumAtCard",
-                ItemSolicitado,
-                SUM(CAST(QtySolicitado AS FLOAT)) AS SumSolicitado,
-                SUM(CAST(QtyPickeado AS FLOAT))  AS SumPickeado
-            FROM Sap.dbo.OrdenesEntregadas
+            SELECT e.CardCode, substring(e.CardFName,1,25) as 'CardFName', cast(e.NumAtCard as varchar) as 'NumAtCard',
+                e.ItemSolicitado,
+                SUM(CAST(e.QtySolicitado AS FLOAT)) AS SumSolicitado,
+                SUM(CAST(e.QtyPickeado AS FLOAT))  AS SumPickeado
+                , c.Address, c.County, c.City
+            FROM Sap.dbo.OrdenesEntregadas e
+            LEFT JOIN sap.dbo.Clientes c on c.CardCode=e.CardCode
             WHERE OrdenVenta = ?
-              AND ItemSolicitado IN ({','.join('?' * len(codigos))}) 
-              AND TipoProducto NOT IN ('SERVICIOS') 
-            GROUP BY ItemSolicitado, CardCode, CardFName, NumAtCard 
+              AND e.ItemSolicitado IN ({','.join('?' * len(codigos))}) 
+              AND e.TipoProducto NOT IN ('SERVICIOS') 
+            GROUP BY e.ItemSolicitado, e.CardCode, e.CardFName, e.NumAtCard, c.Address, c.County, c.City
         """
         params = [orden] + codigos
         cursor.execute(q, params)
@@ -48,6 +50,9 @@ def cerrar_picking(orden, embalaje, items):
             itemcode = r[3]
             sumSol = float(r[4] or 0)
             sumPick = float(r[5] or 0)
+            address = r[6]
+            county = r[7]
+            city = r[8]
 
             agg[itemcode] = {
                 "sumSolicitado": sumSol,
@@ -110,7 +115,7 @@ def cerrar_picking(orden, embalaje, items):
         logger.info(f"Cerrando Picking {orden} Actualizando BD ")
 
         # 4) Generar etiqueta (PDF base64 simple). Puedes reemplazar por tu generador real.
-        etiqueta_b64 = generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte)
+        etiqueta_b64 = generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, address, county, city)
 
         return etiqueta_b64  # Devuelve el PDF en base64 para que la ruta lo envíe como archivo
 
@@ -179,7 +184,7 @@ def cerrar_picking(orden, embalaje, items):
 #    return b64
 
 
-def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte):
+def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, address, county, city):
 
     from io import BytesIO
     import base64
@@ -228,14 +233,17 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte):
 
     # Datos Cliente
     c.setFont("Helvetica-Bold", 9)
-    c.drawString(margen_x + 0.2*cm, alto_puntos - 2*cm, f"CLIENTE: {card_code} {nom_clte[:35]}") # Truncado por espacio
+    c.drawString(margen_x + 0.2*cm, alto_puntos - 2*cm, f"Cliente: {card_code} | {nom_clte[:35]}") # Truncado por espacio
     c.drawString(margen_x + 0.2*cm, alto_puntos - 3.0*cm, f"O.C.: {oc_clte}")
+    c.drawString(margen_x + 0.2*cm, alto_puntos - 3.0*cm, f"Direccion: {address}")
+    c.drawString(margen_x + 0.2*cm, alto_puntos - 4.0*cm, f"Comuna: {county}")
+    c.drawString(margen_x + 0.2*cm, alto_puntos - 5.0*cm, f"Ciudad: {city}")
 
     # Datos Embalaje
     c.setFont("Helvetica-Bold", 9)
-    c.drawString(margen_x + 0.2*cm, 1.2 * cm, f"TIPO XXX: {embalaje.get('tipo')}")
-    c.drawString(margen_x + 0.2*cm, 0.8 * cm, f"BULTOS XXXX: {embalaje.get('cantidad')}")
-    c.drawString(margen_x + 0.2*cm, 0.4 * cm, f"PESO XXX: {embalaje.get('peso')} KG")
+    c.drawString(margen_x + 0.2*cm, 1.2 * cm, f"Embalaje: {embalaje.get('tipo')}")
+    c.drawString(margen_x + 0.2*cm, 0.8 * cm, f"Bultos: {embalaje.get('cantidad')}")
+    c.drawString(margen_x + 0.2*cm, 0.4 * cm, f"Peso: {embalaje.get('peso')} KG")
 
     # --- 3. GENERAR CÓDIGO QR ---
     # El QR ahora debe ser pequeño (aprox 1.1 cm)
