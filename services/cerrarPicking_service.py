@@ -189,9 +189,9 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     # # Celda Inferior Izquierda (Detalles Embalaje)
     #c.rect(margen_x, margen_y, ancho_util * 0.65, 1.3 * cm)
     c.setLineWidth(0.1) # Línea más delgada para tamaño pequeño
-    c.rect(margen_x, alto_puntos - 3.4 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
-    c.rect(margen_x + ancho_util * 0.20, alto_puntos - 3.4 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
-    c.rect(margen_x + ancho_util * 0.40, alto_puntos - 3.4 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
+    c.rect(margen_x, alto_puntos - 3.5 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
+    c.rect(margen_x + ancho_util * 0.20, alto_puntos - 3.5 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
+    c.rect(margen_x + ancho_util * 0.40, alto_puntos - 3.5 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
         
     
     # # Celda Inferior Derecha (QR)
@@ -253,7 +253,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     d.add(qr_code)
     
     # Posicionar QR centrado en su celda
-    renderPDF.draw(d, c, margen_x, 0.15 * cm)
+    renderPDF.draw(d, c, margen_x, 0.14 * cm)
 
     c.showPage()
     c.save()
