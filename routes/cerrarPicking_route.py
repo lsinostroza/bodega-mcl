@@ -43,7 +43,7 @@ def cerrar_picking_route():
         response.status_code = 200
 
         #return response
-        return jsonify(response), 200 if response.get("status") == "success" else 400
+        return response, 200 if response.get("status") == "success" else 400
     
 
     except Exception as e:
