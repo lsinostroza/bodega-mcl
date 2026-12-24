@@ -226,9 +226,9 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
     # Datos detalle Embalaje
     c.setFont("Helvetica-Bold", 9)
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 3.5 * cm, f"Embalaje: {embalaje.get('tipo').upper()}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5 * cm, f"Bultos: {embalaje.get('cantidad')}")
-    c.drawString(margen_x + 0.1*cm, alto_puntos - 1.5 * cm, f"Peso: {embalaje.get('peso')} KG")
+    c.drawString(margen_x + 0.1*cm, alto_puntos - 2.5 * cm, f"Embalaje: {embalaje.get('tipo').upper()}")
+    c.drawString(margen_x + 0.20*cm, alto_puntos - 2.5 * cm, f"Bultos: {embalaje.get('cantidad')}")
+    c.drawString(margen_x + 0.40*cm, alto_puntos - 2.5 * cm, f"Peso: {embalaje.get('peso')} KG")
 
     # --- 3. GENERAR CÓDIGO QR ---
     # El QR ahora debe ser pequeño (aprox 1.1 cm)
