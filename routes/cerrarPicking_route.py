@@ -27,13 +27,14 @@ def cerrar_picking_route():
         #recibimos las respueta de la etiqueta en base64 y la enviamos como archivo PDF
         etiqueta_b64 = result
         etiqueta_bytes = BytesIO(base64.b64decode(etiqueta_b64))
-    
+
+        #enviamos el archivo PDF como respuesta para que el cliente pueda descargarlo y el status de la respuesta sea 200 si todo fue correcto
         return send_file(
             etiqueta_bytes,
             mimetype='application/pdf',
             as_attachment=True,
             download_name=f"picking_{orden}.pdf"
-        )
+        ), 200 if result.get("status") == "success" else 400
     
 
     except Exception as e:
