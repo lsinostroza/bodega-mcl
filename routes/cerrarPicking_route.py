@@ -1,7 +1,7 @@
 import base64
 from io import BytesIO
 
-from flask import Blueprint, request, jsonify, send_file
+from flask import Blueprint, make_response, request, jsonify, send_file
 from services.cerrarPicking_service import cerrar_picking
 
 cerrarPicking_bp = Blueprint('cerrarPicking_bp', __name__)
@@ -29,13 +29,20 @@ def cerrar_picking_route():
         etiqueta_bytes = BytesIO(base64.b64decode(etiqueta_b64))
 
         #enviamos el archivo PDF como respuesta para que el cliente pueda descargarlo y el status de la respuesta sea 200 si todo fue correcto
-        return send_file(
+        # Si algo sale mal, devuelves 400 en JSON
+        if not etiqueta_bytes:
+            return jsonify({"error": "No se pudo generar la etiqueta"}), 400
+
+        # Crear la respuesta explícitamente con status 200
+        response = make_response(send_file(
             etiqueta_bytes,
             mimetype='application/pdf',
             as_attachment=True,
-            download_name=f"picking_{orden}.pdf",
-            status='success' or 200
-        )
+            download_name=f"picking_{orden}.pdf"
+        ))
+        response.status_code = 200
+
+        return response
     
 
     except Exception as e:
