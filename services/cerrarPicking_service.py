@@ -182,10 +182,12 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.rect(margen_x, alto_puntos - 0.7 * cm, ancho_util, 1.0 * cm) 
     
     # # Celda Media (Datos Cliente) - 1.8 cm de alto
+    c.setLineWidth(0.0) # Línea más delgada para tamaño pequeño
     c.rect(margen_x, alto_puntos - 2.5 * cm, ancho_util, 1.8 * cm) #2.5
     
     # # Celda Inferior Izquierda (Detalles Embalaje)
     #c.rect(margen_x, margen_y, ancho_util * 0.65, 1.3 * cm)
+    c.setLineWidth(0.1) # Línea más delgada para tamaño pequeño
     c.rect(margen_x, alto_puntos - 3.5 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
     c.rect(margen_x + ancho_util * 0.20, alto_puntos - 3.5 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
     c.rect(margen_x + ancho_util * 0.40, alto_puntos - 3.5 * cm, ancho_util * 0.20, 1.0 * cm) #2.5
@@ -229,11 +231,11 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     c.drawString(margen_x + 0.1*cm, alto_puntos - 2.8 * cm, f"Embalaje")
     c.drawString(margen_x + 0.5*cm, alto_puntos - 3.2 * cm, f"{embalaje.get('tipo').upper()}")
 
-    c.drawString(margen_x + ancho_util * 0.20, alto_puntos - 2.8 * cm, f"Bultos")
-    c.drawString(margen_x + ancho_util * 0.25, alto_puntos - 3.2 * cm, f"{embalaje.get('cantidad')}")
+    c.drawString(margen_x + ancho_util * 0.22, alto_puntos - 2.8 * cm, f"Bultos")
+    c.drawString(margen_x + ancho_util * 0.24, alto_puntos - 3.2 * cm, f"{embalaje.get('cantidad')}")
 
-    c.drawString(margen_x + ancho_util * 0.40, alto_puntos - 2.8 * cm, f"Peso")
-    c.drawString(margen_x + ancho_util * 0.45, alto_puntos - 3.2 * cm, f"{embalaje.get('peso')} KG")
+    c.drawString(margen_x + ancho_util * 0.42, alto_puntos - 2.8 * cm, f"Peso")
+    c.drawString(margen_x + ancho_util * 0.43, alto_puntos - 3.2 * cm, f"{embalaje.get('peso')} KG")
 
     # --- 3. GENERAR CÓDIGO QR ---
     # El QR ahora debe ser pequeño (aprox 1.1 cm)
@@ -242,12 +244,12 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     width = bounds[2] - bounds[0]
     height = bounds[3] - bounds[1]
     
-    size_qr = 1.1 * cm
+    size_qr = 1.5 * cm
     d = Drawing(size_qr, size_qr, transform=[size_qr/width, 0, 0, size_qr/height, 0, 0])
     d.add(qr_code)
     
     # Posicionar QR centrado en su celda
-    renderPDF.draw(d, c, margen_x + (ancho_util * 0.72), 0.4 * cm)
+    renderPDF.draw(d, c, margen_x + (ancho_util * 0.20), 0.4 * cm)
 
     c.showPage()
     c.save()
