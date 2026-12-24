@@ -42,7 +42,7 @@ def cerrar_picking_route():
         ))
         response.status_code = 200
 
-        return (response, {"status": "success", "message": "Picking cerrado y etiqueta generada correctamente."})
+        return jsonify(response)
                 
     
 
