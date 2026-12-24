@@ -102,13 +102,19 @@ def cerrar_picking(orden, embalaje, items):
                 SET Despacho = 'S', Embalaje = ?
                 WHERE OrdenVenta = ?
             """, (embalaje.get("tipo"), orden))
+        conn.commit()
 
-        #(embalaje.get("tipo"), int(embalaje.get("cantidad", 0)), float(embalaje.get("peso", 0.0)), orden))
+        query_check = """
+                    SELECT COUNT(*) FROM Sap.dbo.PickingFinalizado WHERE OrdenVenta = ?
+                """
+        cursor.execute(query_check, (orden,))
+        existing_records = cursor.fetchone()[0]
 
-        cursor.execute("""
-            INSERT INTO Sap.dbo.PickingFinalizado (OrdenVenta, TipoEmbalaje, Cantidad, Peso, Fecha)
-            VALUES (?,?,?,?, GETDATE())
-        """, (orden, embalaje.get("tipo"), int(embalaje.get("cantidad", 0)), float(embalaje.get("peso", 0.0))))
+        if existing_records == 0:
+            cursor.execute("""
+                INSERT INTO Sap.dbo.PickingFinalizado (OrdenVenta, TipoEmbalaje, Cantidad, Peso, Fecha)
+                VALUES (?,?,?,?, GETDATE())
+            """, (orden, embalaje.get("tipo"), int(embalaje.get("cantidad", 0)), float(embalaje.get("peso", 0.0))))
 
         conn.commit()
 
