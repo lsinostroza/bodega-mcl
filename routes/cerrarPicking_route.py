@@ -34,7 +34,7 @@ def cerrar_picking_route():
             mimetype='application/pdf',
             as_attachment=True,
             download_name=f"picking_{orden}.pdf",
-            status=200
+            status='success' or 200
         )
     
 
