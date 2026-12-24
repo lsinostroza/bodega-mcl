@@ -176,7 +176,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     alto_util = alto_puntos - (2 * margen_y)
     
     # --- 1. DIBUJAR CELDAS (RECTÁNGULOS) ---
-    c.setLineWidth(0.3) # Línea más delgada para tamaño pequeño
+    c.setLineWidth(0.1) # Línea más delgada para tamaño pequeño
     
     # Celda Superior (Título y Orden) - 1.2 cm de alto
     c.rect(margen_x, alto_puntos - 0.7 * cm, ancho_util, 1.0 * cm) 
@@ -225,7 +225,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
 
     # Datos detalle Embalaje
-    c.setFont("Helvetica-Bold", 8)
+    c.setFont("Helvetica-Bold", 8, 'CENTER')
     c.drawString(margen_x + 0.1*cm, alto_puntos - 2.8 * cm, f"Embalaje")
     c.drawString(margen_x + 0.1*cm, alto_puntos - 3.2 * cm, f"{embalaje.get('tipo').upper()}")
 
