@@ -34,17 +34,13 @@ def cerrar_picking_route():
             return jsonify({"error": "No se pudo generar la etiqueta"}), 400
 
         # Crear la respuesta explícitamente con status 200
-        response = make_response(send_file(
-            etiqueta_bytes,
-            mimetype='application/pdf',
-            as_attachment=True,
-            download_name=f"picking_{orden}.pdf"
-        ))
-        response.status_code = 200
+        return jsonify({
+            "status": "success",
+            "message": "Picking cerrado correctamente",
+            "etiqueta_pdf_base64": etiqueta_bytes.getvalue().decode('utf-8')  # Convertimos a string para enviar en JSON
+        }), 200
 
-        return jsonify(response)
                 
-    
 
     except Exception as e:
         return jsonify({"status": "error", "message": str(e)}), 500
