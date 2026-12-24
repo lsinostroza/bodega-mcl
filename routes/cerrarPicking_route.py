@@ -34,7 +34,7 @@ def cerrar_picking_route():
             mimetype='application/pdf',
             as_attachment=True,
             download_name=f"picking_{orden}.pdf"
-        ), 200 if result.get("status") == "success" else 400
+        ), 200 if etiqueta_b64.get("status") == "success" else 400
     
 
     except Exception as e:
