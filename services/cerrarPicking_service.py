@@ -260,4 +260,5 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     
     b64 = base64.b64encode(buffer.getvalue()).decode("utf-8")
     buffer.close()
+    
     return b64

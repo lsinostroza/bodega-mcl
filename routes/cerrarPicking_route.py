@@ -28,18 +28,18 @@ def cerrar_picking_route():
         etiqueta_b64 = result
         #etiqueta_bytes = BytesIO(base64.b64decode(etiqueta_b64))
         
-        pdf_base64 = base64.b64encode(etiqueta_b64).decode('utf-8')
+        #pdf_base64 = base64.b64encode(etiqueta_b64).decode('utf-8')
 
         #enviamos el archivo PDF como respuesta para que el cliente pueda descargarlo y el status de la respuesta sea 200 si todo fue correcto
         # Si algo sale mal, devuelves 400 en JSON
-        if not pdf_base64:
+        if not etiqueta_b64:
             return jsonify({"error": "No se pudo generar la etiqueta"}), 400
 
         # Crear la respuesta explícitamente con status 200
         return jsonify({
             "status": "success",
             "message": "Picking cerrado correctamente",
-            "etiqueta_pdf_base64": pdf_base64
+            "etiqueta_pdf_base64": etiqueta_b64
         }), 200
 
                 
