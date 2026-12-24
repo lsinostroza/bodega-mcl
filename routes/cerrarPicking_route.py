@@ -25,7 +25,7 @@ def cerrar_picking_route():
         # return jsonify(result), 200 if result.get("status") == "success" else 400
 
         #recibimos las respueta de la etiqueta en base64 y la enviamos como archivo PDF
-        etiqueta_b64 = result
+        #etiqueta_b64 = result
         #etiqueta_bytes = BytesIO(base64.b64decode(etiqueta_b64))
         result.seek(0)
         pdf_base64 = base64.b64encode(result.read()).decode('utf-8')
