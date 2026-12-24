@@ -230,7 +230,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     # Datos detalle Embalaje
     c.setFont("Helvetica-Bold", 8)
     c.drawString(margen_x + 0.1*cm, alto_puntos - 2.8 * cm, f"Embalaje")
-    c.drawString(margen_x + 0.5*cm, alto_puntos - 3.2 * cm, f"{embalaje.get('tipo').upper()}")
+    c.drawString(margen_x + 0.2*cm, alto_puntos - 3.2 * cm, f"{embalaje.get('tipo').upper()}")
 
     c.drawString(margen_x + ancho_util * 0.22, alto_puntos - 2.8 * cm, f"Bultos")
     c.drawString(margen_x + ancho_util * 0.24, alto_puntos - 3.2 * cm, f"{embalaje.get('cantidad')}")
@@ -253,7 +253,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     d.add(qr_code)
     
     # Posicionar QR centrado en su celda
-    renderPDF.draw(d, c, margen_x + (ancho_util * 0.20), 0.20 * cm)
+    renderPDF.draw(d, c, margen_x, 0.17 * cm)
 
     c.showPage()
     c.save()
