@@ -25,10 +25,10 @@ def cerrar_picking_route():
         # return jsonify(result), 200 if result.get("status") == "success" else 400
 
         #recibimos las respueta de la etiqueta en base64 y la enviamos como archivo PDF
-        #etiqueta_b64 = result
+        etiqueta_b64 = result
         #etiqueta_bytes = BytesIO(base64.b64decode(etiqueta_b64))
-        result.seek(0)
-        pdf_base64 = base64.b64encode(result.read()).decode('utf-8')
+        
+        pdf_base64 = base64.b64encode(etiqueta_b64).decode('utf-8')
 
         #enviamos el archivo PDF como respuesta para que el cliente pueda descargarlo y el status de la respuesta sea 200 si todo fue correcto
         # Si algo sale mal, devuelves 400 en JSON
