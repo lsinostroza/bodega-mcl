@@ -253,7 +253,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     d.add(qr_code)
     
     # Posicionar QR centrado en su celda
-    renderPDF.draw(d, c, margen_x, 0.17 * cm)
+    renderPDF.draw(d, c, margen_x, 0.15 * cm)
 
     c.showPage()
     c.save()
