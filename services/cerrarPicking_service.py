@@ -169,6 +169,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     alto_puntos = 5 * cm
     c = canvas.Canvas(buffer, pagesize=(ancho_puntos, alto_puntos))
 
+    c.setTitle(f"Picking_{orden}")
     # Márgenes mínimos para aprovechar el espacio pequeño
     margen_x = 0.3 * cm
     margen_y = 0.3 * cm
@@ -249,7 +250,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     d.add(qr_code)
     
     # Posicionar QR centrado en su celda
-    renderPDF.draw(d, c, margen_x + (ancho_util * 0.20), 0.65 * cm)
+    renderPDF.draw(d, c, margen_x + (ancho_util * 0.20), 0.45 * cm)
 
     c.showPage()
     c.save()
