@@ -240,7 +240,10 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
 
     # --- 3. GENERAR CÓDIGO QR ---
     # El QR ahora debe ser pequeño (aprox 1.1 cm)
-    qr_code = qr.QrCodeWidget(str(orden))
+
+    data_qr = f"OV: {orden}\nCliente: {card_code}\nOC: {oc_clte}"
+
+    qr_code = qr.QrCodeWidget(str(data_qr))
     bounds = qr_code.getBounds()
     width = bounds[2] - bounds[0]
     height = bounds[3] - bounds[1]
@@ -250,7 +253,7 @@ def generar_pdf_etiqueta_base64(orden, embalaje, card_code, nom_clte, oc_clte, a
     d.add(qr_code)
     
     # Posicionar QR centrado en su celda
-    renderPDF.draw(d, c, margen_x + (ancho_util * 0.20), 0.45 * cm)
+    renderPDF.draw(d, c, margen_x + (ancho_util * 0.20), 0.30 * cm)
 
     c.showPage()
     c.save()
