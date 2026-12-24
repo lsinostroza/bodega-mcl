@@ -33,7 +33,7 @@ def cerrar_picking(orden, embalaje, items):
                 , c.Address, c.County, c.City
             FROM Sap.dbo.OrdenesEntregadas e
             LEFT JOIN sap.dbo.Clientes c on c.CardCode=e.CardCode
-            WHERE OrdenVenta = ?
+            WHERE e.OrdenVenta = ?
               AND e.ItemSolicitado IN ({','.join('?' * len(codigos))}) 
               AND e.TipoProducto NOT IN ('SERVICIOS') 
             GROUP BY e.ItemSolicitado, e.CardCode, e.CardFName, e.NumAtCard, c.Address, c.County, c.City
@@ -110,7 +110,15 @@ def cerrar_picking(orden, embalaje, items):
         cursor.execute(query_check, (orden,))
         existing_records = cursor.fetchone()[0]
 
-        if existing_records == 0:
+        if existing_records > 0:
+            query_update = """
+                UPDATE Sap.dbo.PickingFinalizado    
+                SET TipoEmbalaje = coalesce(?, TipoEmbalaje), Cantidad = coalesce(?, Cantidad), Peso = coalesce(?, Peso), Fecha = GETDATE()
+                WHERE OrdenVenta = ?
+            """
+            cursor.execute(query_update, (embalaje.get("tipo"), int(embalaje.get("cantidad", 0)), float(embalaje.get("peso", 0.0)), orden))
+        
+        else:
             cursor.execute("""
                 INSERT INTO Sap.dbo.PickingFinalizado (OrdenVenta, TipoEmbalaje, Cantidad, Peso, Fecha)
                 VALUES (?,?,?,?, GETDATE())
